@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GR PARTS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#e8eaf6;display:flex;justify-content:center;color:#1a1a2e}
+.app{width:100%;max-width:420px;min-height:100vh;background:#f5f6fa;padding:24px 20px;position:relative}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.user,.item-info{display:flex;gap:12px;align-items:center}
+.avatar{width:50px;height:50px;border-radius:50%;background:#ff6b35;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:21px}
+small{color:#6b7280}
+.icon-btn,.voltar{background:#fff;border:none;width:44px;height:44px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:20px;flex-shrink:0}
+svg{width:22px;height:22px;stroke:#1a1a2e;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.saldo-card{background:#4361ee;border-radius:22px;padding:26px 24px;color:#fff;margin-bottom:26px}
+.saldo-card p{opacity:.9;font-size:14px;margin-bottom:10px}
+.saldo-linha{display:flex;align-items:center;gap:8px}.saldo-linha span{font-size:20px;font-weight:bold}
+#saldo{background:transparent;border:none;outline:none;color:#fff;font-size:36px;font-weight:bold;width:100%}
+.conta{margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.3);font-size:13px;display:flex;justify-content:space-between}
+.acoes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:30px;text-align:center}
+.acao button{width:64px;height:64px;border-radius:20px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.acao button svg{width:28px;height:28px;stroke:#fff}.acao p{font-size:12px;margin-top:7px;font-weight:bold}
+.vendas{background:#00a896}.estoque{background:#ff6b35}.pedidos{background:#7209b7}.clientes{background:#f72585}
+h3{margin-bottom:14px;font-size:17px}
+.item{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:15px 16px;border-radius:16px;margin-bottom:10px;cursor:pointer;gap:12px}
+.item small{display:block;margin-top:2px}.positivo{color:#00a896;font-weight:bold}
+.tela{display:none;position:absolute;inset:0;background:#f5f6fa;padding:24px 20px;overflow-y:auto;z-index:10}.tela.ativa{display:block}
+.topo{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+label{font-size:13px;font-weight:bold;color:#6b7280;display:block;margin:18px 0 8px}
+.campo{width:100%;padding:16px;border:2px solid #e5e7eb;border-radius:14px;font-size:16px;outline:none;background:#fff}
+.campo:focus{border-color:#4361ee}
+.btn{width:100%;padding:17px;border:none;border-radius:14px;background:#4361ee;color:#fff;font-weight:bold;font-size:16px;cursor:pointer;margin-top:26px}
+.verde{background:#00a896}.laranja{background:#ff6b35}.roxo{background:#7209b7}.rosa{background:#f72585}.vermelho{background:#e63946}.cinza{background:#e5e7eb;color:#1a1a2e;margin-top:12px}
+.folha{background:#fff;border-radius:18px;padding:24px}
+.linha{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f0f0f0;font-size:14px;gap:14px}.linha span{color:#6b7280}
+.check{width:76px;height:76px;border-radius:50%;background:#00a896;color:#fff;font-size:38px;display:flex;align-items:center;justify-content:center;margin:10px auto 18px}
+.centro{text-align:center}.valor-grande{font-size:32px;font-weight:bold;margin:6px 0 22px}
+.tag{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold;color:#fff;white-space:nowrap}
+.tag.verde{background:#00a896}.tag.laranja{background:#ff6b35}.tag.vermelho{background:#e63946}.tag.roxo{background:#7209b7}.tag.azul{background:#4361ee}.tag.cinza{background:#9ca3af}
+.resumo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:26px}.resumo.tres{grid-template-columns:1fr 1fr 1fr}
+.resumo div{background:#fff;border-radius:16px;padding:16px}.resumo small{display:block;margin-bottom:5px}.resumo strong{font-size:17px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;align-items:flex-end;justify-content:center}.modal.ativa{display:flex}
+.modal-box{background:#fff;width:100%;max-width:420px;border-radius:24px 24px 0 0;padding:28px 24px 36px;text-align:center}
+#senha{width:100%;padding:16px;border:2px solid #e5e7eb;border-radius:14px;font-size:24px;text-align:center;letter-spacing:10px;outline:none;margin-top:16px}
+#erro{color:#e63946;font-size:13px;font-weight:bold;height:18px;margin-top:10px}
+.filtros{display:flex;gap:9px;margin:16px 0;overflow-x:auto;padding-bottom:2px}
+.filtro{border:2px solid #e5e7eb;background:#fff;padding:11px 17px;border-radius:30px;font-weight:bold;font-size:13px;cursor:pointer;white-space:nowrap;color:#6b7280}
+.filtro.ativo{background:#7209b7;border-color:#7209b7;color:#fff}.filtro.rosa.ativo{background:#f72585;border-color:#f72585}
+.foto-produto{width:56px;height:56px;border-radius:14px;object-fit:cover;flex-shrink:0;background:#eef0f7}
+.preview-foto{width:100%;height:230px;border-radius:18px;object-fit:cover;display:none}
+.sem-foto{height:230px;border-radius:18px;background:#fff;border:2px dashed #d1d5db;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#9ca3af;font-weight:bold}
+.sem-foto svg{width:48px;height:48px;stroke:#c7cbe0}
+.foto-botoes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.foto-botoes button{padding:16px;border:none;border-radius:14px;font-weight:bold;color:#fff;cursor:pointer;display:flex;justify-content:center;gap:8px;align-items:center}
+.foto-botoes svg{stroke:#fff}.btn-galeria{background:#7209b7}.btn-camera{background:#ff6b35}
+.trocar-foto{width:100%;padding:14px;border:2px solid #e5e7eb;border-radius:14px;background:#fff;font-weight:bold;cursor:pointer;margin-top:12px;display:none}
+.top-cliente{background:#f72585;border-radius:20px;padding:22px;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:16px}
+.avatar-grande{width:62px;height:62px;border-radius:50%;background:#fff;color:#f72585;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;flex-shrink:0}
+.top-cliente small{color:#fff;opacity:.9;display:block}.top-cliente strong{font-size:20px;display:block;margin:2px 0}
+.posicao{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;background:#eef0f7;color:#6b7280;flex-shrink:0}
+.ouro{background:#ffd60a}.prata{background:#d9dee8}.bronze{background:#f0b27a}
+.avatar-cli{width:48px;height:48px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px;flex-shrink:0}
+.barra{height:7px;background:#eef0f7;border-radius:10px;margin-top:9px;overflow:hidden}.barra i{display:block;height:100%;border-radius:10px}
+.cli-dados{text-align:right;flex-shrink:0}.cli-dados strong{display:block}
+.pedido-card{background:#fff;border-radius:18px;padding:18px;margin-bottom:12px;cursor:pointer}
+.pedido-topo{display:flex;justify-content:space-between;gap:12px}.pedido-topo small{display:block;margin-top:3px}
+.pedido-valores{display:flex;justify-content:space-between;margin-top:14px;font-size:13px;color:#6b7280}.pedido-valores strong{display:block;color:#1a1a2e;font-size:15px}
+.etapas{display:flex;margin:22px 4px 6px}.etapa{flex:1;text-align:center;position:relative}
+.bola{width:34px;height:34px;border-radius:50%;background:#e5e7eb;color:#9ca3af;display:flex;align-items:center;justify-content:center;font-weight:bold;margin:auto;position:relative;z-index:2}
+.etapa.feita .bola{background:#7209b7;color:#fff}.etapa p{font-size:11px;font-weight:bold;color:#9ca3af;margin-top:7px}.etapa.feita p{color:#7209b7}
+.etapa:before{content:'';position:absolute;top:17px;left:-50%;width:100%;height:4px;background:#e5e7eb}.etapa:first-child:before{display:none}.etapa.feita:before{background:#7209b7}
+.abater,.chat-enviar{display:flex;gap:10px;margin-top:14px}
+.abater input,.chat-enviar input{flex:1;padding:15px;border:2px solid #e5e7eb;border-radius:14px;font-size:16px;outline:none;min-width:0}
+.chat-enviar input{border-radius:30px}.abater button{padding:15px 20px;border:none;border-radius:14px;background:#00a896;color:#fff;font-weight:bold;cursor:pointer}
+.atalhos,.respostas{display:flex;gap:8px;margin-top:12px;overflow-x:auto}
+.atalhos button,.respostas button{flex:1;padding:11px;border:2px solid #e5e7eb;background:#fff;border-radius:12px;font-weight:bold;font-size:12px;color:#6b7280;white-space:nowrap;cursor:pointer}
+.respostas button{border-radius:30px;color:#7209b7}
+.chat{background:#fff;border-radius:18px;padding:18px;margin-top:22px}
+.mensagens{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto}
+.msg{max-width:82%;padding:12px 14px;border-radius:16px;font-size:14px;line-height:1.45}.msg small{display:block;font-size:10px;opacity:.65;margin-top:5px;text-align:right}
+.msg.cliente{background:#eef0f7;align-self:flex-start}.msg.loja{background:#7209b7;color:#fff;align-self:flex-end}.msg.loja small{color:#fff}
+.msg.sistema{background:#fff3e0;color:#8a5a00;align-self:center;text-align:center;font-size:12px;font-weight:bold}
+.chat-enviar button{width:52px;height:52px;border-radius:50%;border:none;background:#7209b7;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chat-enviar svg{stroke:#fff}
+/* CONTAGEM - PLANILHA */
+.opcao-grande{width:100%;border:none;border-radius:20px;padding:22px;color:#fff;text-align:left;cursor:pointer;margin-bottom:14px;display:flex;gap:16px;align-items:center}
+.opcao-grande svg{width:34px;height:34px;stroke:#fff;flex-shrink:0}
+.opcao-grande strong{font-size:18px;display:block}.opcao-grande small{color:#fff;opacity:.9;display:block;margin-top:4px;line-height:1.4}
+.planilha-wrap{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.10)}
+.planilha-titulo{background:#d96c00;color:#fff;font-weight:bold;letter-spacing:1px;padding:13px 16px;font-size:15px;display:flex;justify-content:space-between}
+.planilha-scroll{overflow-x:auto}
+table.planilha{border-collapse:collapse;width:100%;min-width:760px;font-size:12.5px}
+table.planilha th{background:#f3f4f6;color:#374151;text-align:left;padding:11px 10px;border:1px solid #d9dee8;font-size:11px;white-space:nowrap}
+table.planilha td{padding:9px 10px;border:1px solid #e3e7ef;white-space:nowrap;background:#fff}
+table.planilha tr:nth-child(even) td{background:#fafbfc}
+table.planilha td.num,table.planilha th.num{text-align:right}
+table.planilha td.produto{font-weight:bold;white-space:normal;min-width:210px}
+table.planilha input.qtd{width:64px;padding:7px 4px;border:1px solid #b9d8b9;background:#e7f4e4;border-radius:6px;text-align:center;font-weight:bold;font-size:13px;outline:none}
+table.planilha input.qtd:focus{border-color:#00a896;background:#fff}
+.grupo{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;font-weight:bold;color:#fff}
+.grupo.A{background:#00a896}.grupo.B{background:#ff6b35}.grupo.C{background:#9ca3af}
+table.planilha tfoot td{background:#1a1a2e;color:#fff;font-weight:bold;border-color:#1a1a2e}
+.legenda-abc{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.legenda-abc span{background:#fff;border-radius:30px;padding:9px 13px;font-size:12px;font-weight:bold;color:#6b7280}
+/* DANFE */
+.danfe-wrap{overflow-x:auto;padding-bottom:8px}
+.danfe{background:#fff;color:#000;min-width:780px;border:1.5px solid #000;font-size:11px}
+.danfe .caixa{border-bottom:1px solid #000;padding:7px 9px}
+.danfe .rotulo{font-size:8px;text-transform:uppercase;color:#333;display:block}
+.danfe .valor{font-size:12px;font-weight:bold}
+.danfe .grade{display:flex}.danfe .grade>.caixa{border-bottom:none;border-right:1px solid #000;flex:1}
+.danfe .grade>.caixa:last-child{border-right:none}
+.danfe .secao{background:#eee;font-weight:bold;font-size:10px;padding:5px 9px;border-bottom:1px solid #000;border-top:1px solid #000;text-transform:uppercase}
+.danfe table{width:100%;border-collapse:collapse;font-size:10px}
+.danfe th{border:1px solid #000;background:#f2f2f2;padding:5px 4px;text-align:center;font-size:9px}
+.danfe td{border:1px solid #999;padding:6px 4px;vertical-align:top}
+.danfe td.num{text-align:right;white-space:nowrap}
+.barras-danfe{display:flex;gap:2px;height:44px;align-items:stretch;margin:6px 0}.barras-danfe i{background:#000;display:block}
+.qtd-pedido{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.qtd-pedido button{width:38px;height:38px;border-radius:12px;border:none;color:#fff;font-size:19px;font-weight:bold;cursor:pointer}
+.qtd-pedido input{width:52px;padding:10px 4px;border:2px solid #e5e7eb;border-radius:12px;text-align:center;font-weight:bold;font-size:16px;outline:none}
+.menos{background:#e63946}.mais{background:#00a896}
+@media print{
+ body{background:#fff}.app{max-width:none;padding:0}
+ body *{visibility:hidden}
+ .para-imprimir,.para-imprimir *{visibility:visible}
+ .para-imprimir{position:absolute;left:0;top:0;width:100%;box-shadow:none;overflow:visible}
+ .danfe{min-width:0;width:100%}
+}
+/* LOGIN */
+#login{position:fixed;inset:0;z-index:100;background:#fff;display:flex;justify-content:center;overflow-y:auto}#login.sumiu{display:none}
+.login-box{width:100%;max-width:420px;padding:48px 28px 32px;display:flex;flex-direction:column}
+.login-logo{font-size:30px;font-weight:bold;font-style:italic;color:#4361ee}.login-logo span{color:#f72585}
+.login-titulo{font-size:26px;font-weight:bold;margin-top:44px;line-height:1.25}.login-sub{margin-top:8px;font-size:15px}
+.senha-wrap{position:relative}.senha-wrap button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:8px;display:flex}
+#loginErro{min-height:20px;font-size:13px;font-weight:bold;color:#e63946;margin-top:14px}
+.login-bio{width:100%;padding:17px;border:2px solid #e5e7eb;border-radius:14px;background:#fff;font-weight:bold;margin-top:12px;display:flex;justify-content:center;gap:10px;align-items:center;cursor:pointer}
+.login-bio svg{stroke:#4361ee}.login-esqueci{text-align:center;margin-top:26px;font-size:14px;font-weight:bold;color:#4361ee;cursor:pointer}
+.login-rodape{margin-top:auto;padding-top:40px;font-size:11px;color:#9ca3af;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<div id="login"><div class="login-box">
+<div class="login-logo">GR<span>PARTS</span></div>
+<div class="login-titulo">FAÇA SEU <br>LOGIN</div><small class="login-sub">Painel da loja • Mirassol/SP</small>
+<label>CPF</label><input class="campo" id="loginCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00">
+<label>Senha</label><div class="senha-wrap"><input class="campo" id="loginSenha" type="password" inputmode="numeric" maxlength="6" placeholder="Sua senha de 6 dígitos">
+<button onclick="verSenhaLogin()"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+<p id="loginErro"></p><button class="btn" id="btnEntrar" style="margin-top:6px" onclick="validarLogin()">Entrar</button>
+<button class="login-bio" onclick="entrarBio()"><svg viewBox="0 0 24 24"><path d="M12 11a3 3 0 0 1 3 3c0 2-.5 4-1 6M9 14c0 3-.5 5-1.5 7M6.5 10.5A6 6 0 0 1 18 12c0 2.5-.3 5-1 7.5M4 9a9 9 0 0 1 16 3c0 2-.2 4-.6 6"/></svg>Entrar com biometria</button>
+<p class="login-esqueci" onclick="alert('Um código foi enviado para seu celular')">Esqueci minha senha</p>
+<p class="login-rodape">Gr Parts• Peças e acessórios para celular<br>Sistema interno • Versão 1.0</p>
+</div></div>
+
+<div class="app">
+<div class="header"><div class="user"><div class="avatar">G</div><div><small>Olá,</small><br><strong>Guilherme</strong></div></div>
+<div style="display:flex;gap:10px">
+<button class="icon-btn" onclick="alternarSaldo()"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<button class="icon-btn" onclick="sair()"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+</div></div>
+
+<div class="saldo-card"><p>Faturamento do mês</p>
+<div class="saldo-linha"><span>R$</span><input id="saldo" value="8.450,00"></div>
+<div class="conta"><span id="qtdVendas"></span><span id="qtdPedidos"></span></div></div>
+
+<div class="acoes">
+<div class="acao"><button class="vendas" onclick="abrir('telaVenda')"><svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg></button><p>Vender</p></div>
+<div class="acao"><button class="estoque" onclick="abrir('telaEstoque')"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg></button><p>Estoque</p></div>
+<div class="acao"><button class="pedidos" onclick="abrir('telaPedidos')"><svg viewBox="0 0 24 24"><path d="M4 2h16v20l-2-1.5L16 22l-2-1.5L12 22l-2-1.5L8 22l-2-1.5L4 22zM8 7h8M8 11h8"/></svg></button><p>Pedidos</p></div>
+<div class="acao"><button class="clientes" onclick="abrir('telaClientes')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></button><p>Clientes</p></div>
+</div>
+
+<div class="resumo"><div><small>Vendas hoje</small><strong id="vendasHoje"></strong></div>
+<div><small>Peças em estoque</small><strong id="totalEstoque"></strong></div></div>
+<h3>Últimas vendas</h3><div id="historico">
+<div class="item"><div><strong>Tela iPhone 11</strong><small>Hoje • Pix</small></div><span class="positivo">+ R$ 349,90</span></div>
+<div class="item"><div><strong>Bateria Samsung A54</strong><small>Ontem • Cartão</small></div><span class="positivo">+ R$ 189,90</span></div></div>
+
+<div class="tela" id="telaVenda">
+<div class="topo"><button class="voltar" onclick="fechar()">←</button><h2>Nova venda</h2></div>
+<label>Peça</label><select class="campo" id="vendaPeca" onchange="atualizarTotal()"></select>
+<label>Cliente</label><select class="campo" id="vendaCliente"></select>
+<label>Quantidade</label><input class="campo" id="vendaQtd" type="number" value="1" min="1" oninput="atualizarTotal()">
+<label>Forma de pagamento</label><select class="campo" id="vendaPagamento"><option>Pix</option><option>Cartão de crédito</option><option>Cartão de débito</option><option>Dinheiro</option></select>
+<div class="folha" style="margin-top:22px">
+<div class="linha"><span>Preço unitário</span><strong id="precoUnit"></strong></div>
+<div class="linha"><span>Estoque disponível</span><strong id="estoqueDisp"></strong></div>
+<div class="linha"><span>Total</span><strong id="vendaTotal"></strong></div></div>
+<button class="btn verde" onclick="finalizarVenda()">Finalizar venda</button></div>
+
+<div class="tela" id="telaComprovante">
+<div class="topo"><button class="voltar" onclick="fechar()">←</button><h2>Comprovante</h2></div>
+<div class="folha centro"><div class="check">✓</div><p id="compTitulo"></p><div class="valor-grande" id="compValor"></div><div id="compDetalhes" style="text-align:left"></div></div>
+<button class="btn" onclick="fechar()">Concluir</button></div>
+
+<div class="tela" id="telaEstoque">
+<div class="topo"><button class="voltar" onclick="fechar()">←</button><h2>Estoque</h2></div>
+<input class="campo" id="buscaPeca" placeholder="Buscar peça..." oninput="renderEstoque()">
+<button class="btn laranja" style="margin-top:16px" onclick="abrirCadastroPeca()">+ Cadastrar peça</button>
+<button class="btn" style="margin-top:12px" onclick="abrirContagemEstoque()">Fazer contagem de estoque</button>
+<div id="listaEstoque" style="margin-top:20px"></div></div>
+
+<div class="tela" id="telaContagemEstoque" style="z-index:20">
+<div class="topo"><button class="voltar" onclick="abrir('telaEstoque')">←</button><h2>Contagem de estoque</h2></div>
+<div class="resumo tres">
+<div><small>Produtos</small><strong id="contProdutos"></strong></div>
+<div><small>Peças</small><strong id="contPecas"></strong></div>
+<div><small>Valor em estoque</small><strong id="contValor"></strong></div></div>
+<button class="opcao-grande" style="background:#4361ee" onclick="abrirListaEstoque()">
+<svg viewBox="0 0 24 24"><path d="M4 2h16v20l-2-1.5L16 22l-2-1.5L12 22l-2-1.5L8 22l-2-1.5L4 22zM8 7h8M8 11h8M8 15h5"/></svg>
+<span><strong>Ver lista</strong><small>Planilha de contagem com quantidade, valor unitário, total, porcentagem e grupo A, B e C</small></span>
+</button>
+<button class="opcao-grande" style="background:#7209b7" onclick="abrirPedidoFornecedor()">
+<svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+<span><strong>Pedir novas peças</strong><small>Escolhe a empresa, as peças e quantidades e gera a DANFE do pedido</small></span>
+</button>
+<h3 style="margin-top:28px">Pedidos enviados pra fornecedor</h3>
+<div id="historicoFornecedor"></div>
+</div>
+
+<div class="tela" id="telaListaEstoque" style="z-index:25">
+<div class="topo"><button class="voltar" onclick="abrirContagemEstoque()">←</button><h2>Lista de contagem</h2></div>
+<input class="campo" id="buscaLista" placeholder="Buscar produto na lista..." oninput="renderListaEstoque()">
+<small style="display:block;margin:12px 2px">Arraste a tabela pro lado pra ver todas as colunas. A quantidade em verde é editável: contou diferente, corrige ali.</small>
+<div id="listaPlanilha"></div>
+<div class="legenda-abc">
+<span><b style="color:#00a896">A</b> até 80% do valor</span>
+<span><b style="color:#ff6b35">B</b> de 80% a 95%</span>
+<span><b style="color:#9ca3af">C</b> acima de 95%</span>
+</div>
+<button class="btn verde" onclick="salvarContagem()">Salvar contagem</button>
+<button class="btn" style="margin-top:12px" onclick="imprimirNota('planilhaEstoque')">Imprimir lista</button>
+<button class="btn roxo" style="margin-top:12px" onclick="compartilharLista()">Compartilhar imagem</button>
+<button class="btn cinza" onclick="abrirContagemEstoque()">Voltar</button>
+</div>
+
+<div class="tela" id="telaPedidoFornecedor" style="z-index:25">
+<div class="topo"><button class="voltar" onclick="abrirContagemEstoque()">←</button><h2>Pedir novas peças</h2></div>
+<label>Empresa / fornecedor</label>
+<select class="campo" id="empresaFornecedor">
+<option>TechParts Distribuidora</option><option>CellCenter Atacado</option><option>Prime Peças SP</option><option>ImportCell Brasil</option><option>Outra empresa</option>
+</select>
+<label>Nome da empresa, se for outra</label>
+<input class="campo" id="empresaOutra" placeholder="Digita só se escolheu Outra empresa">
+<label>Buscar peça</label>
+<input class="campo" id="buscaFornecedor" placeholder="Buscar peça..." oninput="renderPedidoFornecedor()">
+<h3 style="margin-top:24px">Escolhe as peças e quantidades</h3>
+<div id="listaFornecedor"></div>
+<div class="folha" style="margin-top:18px">
+<div class="linha"><span>Itens selecionados</span><strong id="fornItens">0</strong></div>
+<div class="linha"><span>Total de peças</span><strong id="fornQtd">0</strong></div>
+<div class="linha"><span>Total pelo custo</span><strong id="fornTotal">R$ 0,00</strong></div>
+</div>
+<button class="btn roxo" onclick="enviarPedidoFornecedor()">Enviar pedido e gerar DANFE</button>
+<button class="btn cinza" onclick="abrirContagemEstoque()">Cancelar</button>
+</div>
+
+<div class="tela" id="telaNotaFornecedor" style="z-index:30;background:#dfe3f0">
+<div class="topo"><button class="voltar" onclick="abrirContagemEstoque()">←</button><h2>DANFE do pedido</h2></div>
+<small style="display:block;margin-bottom:12px">Arraste pro lado pra ver a nota inteira, igual a das empresas.</small>
+<div class="danfe-wrap"><div class="danfe" id="danfePedido"></div></div>
+<button class="btn" onclick="imprimirNota('danfePedido')">Imprimir DANFE</button>
+<button class="btn verde" style="margin-top:12px" onclick="compartilharDanfe()">Compartilhar imagem</button>
+<button class="btn cinza" onclick="abrirContagemEstoque()">Voltar</button>
+</div>
+
+<div class="tela" id="telaCadastroPeca" style="z-index:20">
+<div class="topo"><button class="voltar" onclick="abrir('telaEstoque')">←</button><h2 id="tituloCadastro">Cadastrar peça</h2></div>
+<div class="sem-foto" id="semFoto"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>Foto da peça</div>
+<img class="preview-foto" id="previewFoto">
+<div class="foto-botoes" id="fotoBotoes">
+<button class="btn-galeria" onclick="inputGaleria.click()"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>Galeria</button>
+<button class="btn-camera" onclick="inputCamera.click()"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Tirar foto</button></div>
+<button class="trocar-foto" id="btnTrocarFoto" onclick="removerFoto()">Remover foto</button>
+<input type="file" id="inputGaleria" accept="image/*" hidden onchange="carregarFoto(this)">
+<input type="file" id="inputCamera" accept="image/*" capture="environment" hidden onchange="carregarFoto(this)">
+<label>Nome da peça</label><input class="campo" id="novaPecaNome" placeholder="Ex: Tela Moto G54">
+<label>Categoria</label><select class="campo" id="novaPecaCategoria"><option>Tela</option><option>Bateria</option><option>Conector de carga</option><option>Câmera</option><option>Tampa traseira</option><option>Placa</option><option>Botão</option><option>Alto-falante</option><option>Outro</option></select>
+<label>Preço de custo</label><input class="campo" id="novaPecaCusto" type="number" step="0.01" oninput="calcularLucro()">
+<label>Preço de venda</label><input class="campo" id="novaPecaPreco" type="number" step="0.01" oninput="calcularLucro()">
+<label>Quantidade em estoque</label><input class="campo" id="novaPecaQtd" type="number">
+<div class="folha" style="margin-top:22px"><div class="linha"><span>Lucro por peça</span><strong id="lucroPeca"></strong></div></div>
+<button class="btn laranja" id="btnSalvarPeca" onclick="salvarPeca()">Salvar peça</button>
+<button class="btn vermelho" id="btnExcluirPeca" style="margin-top:12px;display:none" onclick="excluirPeca()">Excluir peça</button>
+<button class="btn cinza" onclick="abrir('telaEstoque')">Cancelar</button></div>
+
+<div class="tela" id="telaPedidos">
+<div class="topo"><button class="voltar" onclick="fechar()">←</button><h2>Pedidos</h2></div>
+<div class="resumo tres"><div><small>Pendentes</small><strong id="statPendentes"></strong></div><div><small>Chegaram</small><strong id="statChegaram"></strong></div><div><small>A receber</small><strong id="statReceber"></strong></div></div>
+<input class="campo" id="buscaPedido" placeholder="Buscar por cliente ou peça..." oninput="renderPedidos()">
+<button class="btn roxo" style="margin-top:16px" onclick="abrirCadastroPedido()">+ Novo pedido</button>
+<div class="filtros" id="filtrosPedidos"></div><div class="filtros" id="filtrosCategorias"></div><div id="listaPedidos"></div></div>
+
+<div class="tela" id="telaCadastroPedido" style="z-index:20">
+<div class="topo"><button class="voltar" onclick="abrir('telaPedidos')">←</button><h2>Novo pedido</h2></div>
+<label>Cliente</label><select class="campo" id="pedCliente"></select>
+<label>Peça encomendada</label><input class="campo" id="pedPeca" placeholder="Ex: Placa de carga iPhone 12">
+<label>Categoria</label><select class="campo" id="pedCategoria"><option>Tela</option><option>Bateria</option><option>Conector de carga</option><option>Câmera</option><option>Tampa traseira</option><option>Placa</option><option>Botão</option><option>Alto-falante</option><option>Outro</option></select>
+<label>Valor total</label><input class="campo" id="pedValor" type="number" step="0.01" oninput="calcularRestantePedido()">
+<label>Sinal / entrada já paga</label><input class="campo" id="pedSinal" type="number" step="0.01" oninput="calcularRestantePedido()">
+<label>Previsão de chegada</label><input class="campo" id="pedPrevisao" type="date">
+<label>Observação</label><input class="campo" id="pedObs">
+<div class="folha" style="margin-top:22px">
+<div class="linha"><span>Valor total</span><strong id="pedTotalTxt"></strong></div>
+<div class="linha"><span>Já pago</span><strong id="pedPagoTxt" style="color:#00a896"></strong></div>
+<div class="linha"><span>Falta receber</span><strong id="pedRestanteTxt" style="color:#e63946"></strong></div></div>
+<button class="btn roxo" onclick="salvarPedido()">Salvar pedido</button>
+<button class="btn cinza" onclick="abrir('telaPedidos')">Cancelar</button></div>
+
+<div class="tela" id="telaPedido" style="z-index:20">
+<div class="topo"><button class="voltar" onclick="abrir('telaPedidos')">←</button><h2 id="tituloPedido">Pedido</h2></div>
+<div id="fichaPedido"></div>
+<div class="folha" style="margin-top:16px"><h3>Abater valor</h3>
+<div class="abater"><input id="valorAbater" type="number" step="0.01" placeholder="0,00"><button onclick="abaterValor()">Abater</button></div>
+<div class="atalhos"><button onclick="atalhoAbater(50)">R$ 50</button><button onclick="atalhoAbater(100)">R$ 100</button><button onclick="abaterTudo()">Quitar tudo</button></div></div>
+<div id="acoesPedido"></div>
+<div class="chat"><h3>Conversa com o cliente</h3><div class="mensagens" id="mensagens"></div>
+<div class="respostas">
+<button onclick="respostaPronta('Sua peça já foi encomendada, te aviso assim que chegar.')">Peça encomendada</button>
+<button onclick="respostaPronta('Sua peça chegou! Pode passar na loja pra retirar.')">Peça chegou</button>
+<button onclick="respostaPronta('Consegue passar hoje pra acertar o restante?')">Cobrar restante</button></div>
+<div class="chat-enviar"><input id="textoChat" placeholder="Escrever mensagem..." onkeydown="if(event.key==='Enter')enviarMensagem()">
+<button onclick="enviarMensagem()"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>
+<button class="btn verde" style="margin-top:16px" onclick="whatsPedido()">Enviar pelo WhatsApp</button></div>
+<button class="btn vermelho" style="margin-top:16px" onclick="excluirPedido()">Excluir pedido</button></div>
+
+<div class="tela" id="telaClientes">
+<div class="topo"><button class="voltar" onclick="fechar()">←</button><h2>Clientes</h2></div>
+<div id="destaqueCliente"></div>
+<div class="resumo"><div><small>Total de clientes</small><strong id="totalClientes"></strong></div><div><small>Total em compras</small><strong id="totalComprasClientes"></strong></div></div>
+<input class="campo" id="buscaCliente" placeholder="Buscar cliente..." oninput="renderClientes()">
+<button class="btn rosa" style="margin-top:16px" onclick="abrirCadastroCliente()">+ Cadastrar cliente</button>
+<div class="filtros" id="filtrosClientes"></div><div id="listaClientes"></div></div>
+
+<div class="tela" id="telaCadastroCliente" style="z-index:20">
+<div class="topo"><button class="voltar" onclick="abrir('telaClientes')">←</button><h2>Cadastrar cliente</h2></div>
+<div class="centro"><div class="avatar-cli" id="avatarPreview" style="width:84px;height:84px;font-size:34px;margin:auto;background:#f72585">?</div></div>
+<label>Nome completo</label><input class="campo" id="cliNome" oninput="avatarPreview.textContent=(this.value.trim()[0]||'?').toUpperCase()">
+<label>WhatsApp</label><input class="campo" id="cliFone" inputmode="numeric" maxlength="15" placeholder="(17) 99999-9999">
+<label>E-mail</label><input class="campo" id="cliEmail" type="email">
+<label>Aparelho do cliente</label><input class="campo" id="cliAparelho" placeholder="Ex: iPhone 11">
+<label>Observação</label><input class="campo" id="cliObs">
+<button class="btn rosa" onclick="salvarCliente()">Salvar cliente</button>
+<button class="btn cinza" onclick="abrir('telaClientes')">Cancelar</button></div>
+
+<div class="tela" id="telaCliente" style="z-index:20">
+<div class="topo"><button class="voltar" onclick="abrir('telaClientes')">←</button><h2>Cliente</h2></div>
+<div id="fichaCliente"></div>
+<button class="btn verde" id="btnWhatsCliente">Chamar no WhatsApp</button>
+<button class="btn rosa" style="margin-top:12px" onclick="registrarCompraCliente()">Registrar compra</button>
+<button class="btn vermelho" style="margin-top:12px" onclick="excluirCliente()">Excluir cliente</button></div>
+</div>
+
+<div class="modal" id="modalSenha"><div class="modal-box">
+<h3>Digite sua senha</h3><small id="resumoSenha"></small>
+<input id="senha" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"><p id="erro"></p>
+<button class="btn" style="margin-top:6px" onclick="confirmarSenha()">Confirmar</button>
+<button class="btn cinza" onclick="fecharSenha()">Cancelar</button></div></div>
+
+<script>
+const SENHA='668010',campo=document.getElementById('saldo');
+let visivel=true,valorReal=campo.value,acaoPendente=null,vendas=32,hoje=640;
+let fotoAtual=null,editando=null,filtroPedido='Todos',filtroCategoria='Todas';
+let ordemCliente='ranking',clienteAberto=null,pedidoAberto=null;
+let pedidoForn={},ultimoPedidoForn=null,historicoForn=[],contagemQtd={};
+const cores=['#f72585','#4361ee','#00a896','#ff6b35','#7209b7','#e63946'];
+const horaAgora=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const fmt=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const faturamento=()=>parseFloat(campo.value.replace(/\./g,'').replace(',','.'))||0;
+const restante=p=>Math.max(0,p.valor-p.pago);
+function imgPeca(c1,c2,d){
+ const s='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'+d+'</g></svg>';
+ return 'data:image/svg+xml;utf8,'+encodeURIComponent(s);
+}
+const dTela='<rect x="155" y="35" width="90" height="230" rx="14"/><path d="M185 245h30"/>';
+const dBat='<rect x="110" y="105" width="165" height="90" rx="14"/><path d="M290 130v40M205 120l-28 38h34l-24 34"/>';
+const dCon='<path d="M120 210h160"/><rect x="165" y="80" width="70" height="90" rx="10"/><path d="M185 80V50M215 80V50"/>';
+const dCam='<circle cx="200" cy="150" r="62"/><circle cx="200" cy="150" r="30"/><circle cx="285" cy="85" r="12"/>';
+const dTam='<rect x="150" y="35" width="100" height="230" rx="18"/><circle cx="180" cy="75" r="13"/><circle cx="180" cy="112" r="13"/>';
+let pecas=[
+ {nome:'Tela iPhone 11',categoria:'Tela',custo:210,preco:349.90,qtd:8,foto:imgPeca('#4361ee','#7209b7',dTela)},
+ {nome:'Tela Samsung A54',categoria:'Tela',custo:175,preco:289.90,qtd:5,foto:imgPeca('#00a896','#4361ee',dTela)},
+ {nome:'Bateria iPhone XR',categoria:'Bateria',custo:95,preco:179.90,qtd:12,foto:imgPeca('#ff6b35','#f72585',dBat)},
+ {nome:'Bateria Samsung A54',categoria:'Bateria',custo:110,preco:189.90,qtd:3,foto:imgPeca('#f72585','#7209b7',dBat)},
+ {nome:'Conector de carga Moto G54',categoria:'Conector de carga',custo:42,preco:89.90,qtd:15,foto:imgPeca('#7209b7','#4361ee',dCon)},
+ {nome:'Câmera traseira iPhone 12',categoria:'Câmera',custo:280,preco:429.90,qtd:2,foto:imgPeca('#1a1a2e','#4361ee',dCam)},
+ {nome:'Tampa traseira Redmi Note 12',categoria:'Tampa traseira',custo:65,preco:119.90,qtd:0,foto:imgPeca('#00a896','#7209b7',dTam)}
+];
+let clientes=[
+ {nome:'Carlos Silva',fone:'(17) 99812-4432',email:'carlos@email.com',aparelho:'iPhone 12',obs:'Prefere peça original',compras:6,gasto:1849.40,ultima:'Hoje'},
+ {nome:'Ana Paula',fone:'(17) 99745-8890',email:'ana@email.com',aparelho:'Galaxy A54',obs:'',compras:3,gasto:759.70,ultima:'Ontem'},
+ {nome:'João Pedro',fone:'(17) 99630-1127',email:'',aparelho:'Galaxy A32',obs:'Paga no Pix',compras:2,gasto:319.80,ultima:'12/12'},
+ {nome:'Mariana Costa',fone:'(17) 99521-7764',email:'mari@email.com',aparelho:'iPhone 11',obs:'',compras:8,gasto:2410,ultima:'Hoje'},
+ {nome:'Roberto Alves',fone:'(17) 99408-3319',email:'',aparelho:'Moto G54',obs:'Cliente de revenda',compras:1,gasto:89.90,ultima:'05/12'}
+];
+let pedidos=[
+ {id:1042,cliente:'Carlos Silva',peca:'Tela iPhone 12',categoria:'Tela',valor:399.90,pago:150,status:'Pendente',previsao:'30/12/2026',obs:'Peça original',chat:[{de:'cliente',texto:'Oi, conseguiu encomendar minha tela?',hora:'09:12'},{de:'loja',texto:'Consegui sim, Carlos. Previsão dia 30.',hora:'09:20'},{de:'cliente',texto:'Beleza, te passei 150 de sinal no Pix.',hora:'09:24'}]},
+ {id:1041,cliente:'Ana Paula',peca:'Bateria Moto G54',categoria:'Bateria',valor:149.90,pago:149.90,status:'Chegou',previsao:'26/12/2026',obs:'',chat:[{de:'loja',texto:'Ana, sua bateria chegou! Pode passar quando quiser.',hora:'14:03'},{de:'cliente',texto:'Passo amanhã de manhã, obrigada!',hora:'14:15'}]},
+ {id:1040,cliente:'João Pedro',peca:'Placa de carga A32',categoria:'Placa',valor:129.90,pago:0,status:'Pendente',previsao:'02/01/2027',obs:'Cliente sem pressa',chat:[{de:'cliente',texto:'Quando chegar me avisa?',hora:'18:40'}]},
+ {id:1038,cliente:'Mariana Costa',peca:'Câmera traseira iPhone 11',categoria:'Câmera',valor:329.90,pago:329.90,status:'Entregue',previsao:'20/12/2026',obs:'',chat:[{de:'sistema',texto:'Pedido entregue e quitado',hora:'11:02'}]}
+];
+campo.addEventListener('blur',()=>{valorReal=faturamento().toLocaleString('pt-BR',{minimumFractionDigits:2});campo.value=valorReal});
+campo.addEventListener('keydown',e=>{if(e.key==='Enter')campo.blur()});
+function alternarSaldo(){visivel=!visivel;if(!visivel){valorReal=campo.value;campo.value='••••••';campo.disabled=true}else{campo.value=valorReal;campo.disabled=false}}
+function abrir(id){document.querySelectorAll('.tela').forEach(t=>t.classList.remove('ativa'));document.getElementById(id).classList.add('ativa');window.scrollTo(0,0)}
+function fechar(){document.querySelectorAll('.tela').forEach(t=>t.classList.remove('ativa'))}
+function somarFaturamento(v){hoje+=v;campo.value=(faturamento()+v).toLocaleString('pt-BR',{minimumFractionDigits:2});valorReal=campo.value}
+function pedirSenha(r,a){acaoPendente=a;resumoSenha.textContent=r;senha.value='';erro.textContent='';modalSenha.classList.add('ativa');setTimeout(()=>senha.focus(),100)}
+function fecharSenha(){modalSenha.classList.remove('ativa');acaoPendente=null}
+function confirmarSenha(){
+ if(senha.value!==SENHA){erro.textContent='Senha incorreta, tenta de novo';if(navigator.vibrate)navigator.vibrate([60,40,60]);return}
+ const a=acaoPendente;fecharSenha();a();
+}
+function comprovante(titulo,valor,detalhes){
+ compTitulo.textContent=titulo;compValor.textContent=fmt(valor);
+ compDetalhes.innerHTML=detalhes.map(d=>`<div class="linha"><span>${d[0]}</span><strong>${d[1]}</strong></div>`).join('')+
+ `<div class="linha"><span>Data e hora</span><strong>${new Date().toLocaleString('pt-BR')}</strong></div>
+  <div class="linha"><span>Nº da venda</span><strong>#${Date.now().toString().slice(-6)}</strong></div>`;
+ abrir('telaComprovante');
+}
+function atualizarResumo(){
+ totalEstoque.textContent=pecas.reduce((s,p)=>s+p.qtd,0);
+ qtdVendas.textContent=vendas+' vendas';
+ qtdPedidos.textContent=pedidos.filter(p=>p.status==='Pendente').length+' pedidos pendentes';
+ vendasHoje.textContent=fmt(hoje);
+}
+function renderSelects(){
+ vendaPeca.innerHTML=pecas.map((p,i)=>`<option value="${i}">${p.nome} • ${fmt(p.preco)}</option>`).join('');
+ vendaCliente.innerHTML='<option value="-1">Cliente balcão</option>'+clientes.map((c,i)=>`<option value="${i}">${c.nome}</option>`).join('');
+ pedCliente.innerHTML=clientes.map(c=>`<option>${c.nome}</option>`).join('');
+ atualizarTotal();
+}
+function atualizarTotal(){
+ const p=pecas[vendaPeca.value];if(!p)return;
+ precoUnit.textContent=fmt(p.preco);estoqueDisp.textContent=p.qtd+' un.';
+ vendaTotal.textContent=fmt(p.preco*(parseInt(vendaQtd.value)||0));
+}
+function finalizarVenda(){
+ const p=pecas[vendaPeca.value],qtd=parseInt(vendaQtd.value)||0,cli=clientes[vendaCliente.value];
+ if(qtd<=0)return alert('Digita a quantidade');
+ if(qtd>p.qtd)return alert('Estoque insuficiente, só tem '+p.qtd);
+ const total=p.preco*qtd;
+ pedirSenha(`Venda de ${fmt(total)} • ${p.nome}`,()=>{
+  p.qtd-=qtd;vendas++;somarFaturamento(total);
+  if(cli){cli.compras++;cli.gasto+=total;cli.ultima='Hoje';renderClientes()}
+  historico.insertAdjacentHTML('afterbegin',`<div class="item"><div><strong>${p.nome}</strong><small>Agora • ${vendaPagamento.value}</small></div><span class="positivo">+ ${fmt(total)}</span></div>`);
+  renderEstoque();renderSelects();atualizarResumo();
+  comprovante('Venda realizada',total,[['Peça',p.nome],['Quantidade',qtd+' un.'],['Cliente',cli?cli.nome:'Cliente balcão'],['Pagamento',vendaPagamento.value],['Vendedor','Guilherme']]);
+ });
+}
+function renderEstoque(){
+ const busca=(buscaPeca.value||'').toLowerCase();
+ listaEstoque.innerHTML=pecas.filter(p=>p.nome.toLowerCase().includes(busca)).map(p=>{
+  const i=pecas.indexOf(p);
+  const tag=p.qtd===0?'<span class="tag vermelho">SEM ESTOQUE</span>':p.qtd<=3?'<span class="tag laranja">ACABANDO</span>':'<span class="tag verde">EM ESTOQUE</span>';
+  return `<div class="item" onclick="abrirEdicaoPeca(${i})"><div class="item-info"><img class="foto-produto" src="${p.foto}">
+   <div><strong>${p.nome}</strong><small>${p.categoria} • ${fmt(p.preco)} • ${p.qtd} un.</small></div></div>${tag}</div>`;
+ }).join('')||'<p style="text-align:center;color:#6b7280;margin-top:30px">Nenhuma peça encontrada</p>';
+ atualizarResumo();
+}
+function mostrarFoto(){
+ previewFoto.style.display=fotoAtual?'block':'none';
+ if(fotoAtual)previewFoto.src=fotoAtual;
+ semFoto.style.display=fotoAtual?'none':'flex';
+ fotoBotoes.style.display=fotoAtual?'none':'grid';
+ btnTrocarFoto.style.display=fotoAtual?'block':'none';
+}
+function abrirCadastroPeca(){
+ editando=null;fotoAtual=null;tituloCadastro.textContent='Cadastrar peça';btnSalvarPeca.textContent='Salvar peça';
+ btnExcluirPeca.style.display='none';
+ novaPecaNome.value=novaPecaCusto.value=novaPecaPreco.value=novaPecaQtd.value='';
+ novaPecaCategoria.selectedIndex=0;lucroPeca.textContent=fmt(0);mostrarFoto();abrir('telaCadastroPeca');
+}
+function abrirEdicaoPeca(i){
+ editando=i;const p=pecas[i];fotoAtual=p.foto;
+ tituloCadastro.textContent='Editar peça';btnSalvarPeca.textContent='Salvar alterações';btnExcluirPeca.style.display='block';
+ novaPecaNome.value=p.nome;novaPecaCategoria.value=p.categoria;novaPecaCusto.value=p.custo;
+ novaPecaPreco.value=p.preco;novaPecaQtd.value=p.qtd;calcularLucro();mostrarFoto();abrir('telaCadastroPeca');
+}
+function carregarFoto(input){
+ const arq=input.files[0];if(!arq)return;
+ const leitor=new FileReader();leitor.onload=e=>{fotoAtual=e.target.result;mostrarFoto()};
+ leitor.readAsDataURL(arq);input.value='';
+}
+function removerFoto(){fotoAtual=null;mostrarFoto()}
+function calcularLucro(){
+ const lucro=(parseFloat(novaPecaPreco.value)||0)-(parseFloat(novaPecaCusto.value)||0);
+ lucroPeca.textContent=fmt(lucro);lucroPeca.style.color=lucro>=0?'#00a896':'#e63946';
+}
+function salvarPeca(){
+ const nome=novaPecaNome.value.trim(),custo=parseFloat(novaPecaCusto.value)||0;
+ const preco=parseFloat(novaPecaPreco.value),qtd=parseInt(novaPecaQtd.value);
+ if(!nome)return alert('Digita o nome da peça');
+ if(!preco||preco<=0)return alert('Digita o preço de venda');
+ if(isNaN(qtd)||qtd<0)return alert('Digita a quantidade em estoque');
+ const dados={nome,categoria:novaPecaCategoria.value,custo,preco,qtd,foto:fotoAtual||imgPeca('#4361ee','#7209b7',dTela)};
+ if(editando===null)pecas.unshift(dados);else pecas[editando]=dados;
+ renderEstoque();renderSelects();abrir('telaEstoque');
+}
+function excluirPeca(){
+ if(!confirm('Excluir "'+pecas[editando].nome+'" do estoque?'))return;
+ pecas.splice(editando,1);renderEstoque();renderSelects();abrir('telaEstoque');
+}
+/* CONTAGEM - PLANILHA ABC */
+function abrirContagemEstoque(){
+ contProdutos.textContent=pecas.length;
+ contPecas.textContent=pecas.reduce((s,p)=>s+p.qtd,0);
+ contValor.textContent=fmt(pecas.reduce((s,p)=>s+p.preco*p.qtd,0));
+ historicoFornecedor.innerHTML=historicoForn.length?historicoForn.map(h=>`
+  <div class="item"><div><strong>${h.empresa}</strong><small>${h.data} • DANFE nº ${h.numero} • ${h.itens} itens • ${h.qtd} peças</small></div>
+  <span class="tag roxo">${fmt(h.total)}</span></div>`).join('')
+  :'<p style="text-align:center;color:#6b7280;margin-top:24px">Nenhum pedido enviado ainda</p>';
+ abrir('telaContagemEstoque');
+}
+function linhasPlanilha(){
+ const linhas=pecas.map((p,i)=>{
+  const qtd=contagemQtd[i]!==undefined?contagemQtd[i]:p.qtd;
+  return {i,p,qtd,total:qtd*p.preco};
+ }).sort((a,b)=>b.total-a.total);
+ const totalGeral=linhas.reduce((s,l)=>s+l.total,0);
+ let acumulado=0;
+ linhas.forEach(l=>{
+  l.pctInd=totalGeral?l.total/totalGeral*100:0;
+  acumulado+=l.pctInd;l.pctAcum=acumulado;
+  l.grupo=l.pctAcum<=80?'A':l.pctAcum<=95?'B':'C';
+ });
+ return {linhas,totalGeral};
+}
+function abrirListaEstoque(){
+ contagemQtd={};buscaLista.value='';
+ renderListaEstoque();abrir('telaListaEstoque');
+}
+function renderListaEstoque(){
+ const {linhas,totalGeral}=linhasPlanilha();
+ const busca=(buscaLista.value||'').toLowerCase();
+ const visiveis=linhas.filter(l=>l.p.nome.toLowerCase().includes(busca));
+ listaPlanilha.innerHTML=`<div class="planilha-wrap" id="planilhaEstoque">
+  <div class="planilha-titulo"><span>ESTOQUE</span><span>${new Date().toLocaleDateString('pt-BR')}</span></div>
+  <div class="planilha-scroll"><table class="planilha">
+  <thead><tr><th>Produtos</th><th>Unid</th><th class="num">Quant</th><th class="num">Valor Unit</th>
+  <th class="num">Valor Total</th><th class="num">% Individual</th><th class="num">% Acumulada</th><th>Grupo</th></tr></thead>
+  <tbody>${visiveis.map(l=>`<tr>
+   <td class="produto">${l.p.nome}<br><small>${l.p.categoria}</small></td>
+   <td>UN</td>
+   <td class="num"><input class="qtd" type="number" min="0" value="${l.qtd}" onchange="definirContagem(${l.i},this.value)"></td>
+   <td class="num">${num(l.p.preco)}</td>
+   <td class="num"><strong>${num(l.total)}</strong></td>
+   <td class="num">${l.pctInd.toFixed(2).replace('.',',')}%</td>
+   <td class="num">${l.pctAcum.toFixed(2).replace('.',',')}%</td>
+   <td><span class="grupo ${l.grupo}">${l.grupo}</span></td></tr>`).join('')}
+  </tbody>
+  <tfoot><tr><td>TOTAL</td><td></td><td class="num">${linhas.reduce((s,l)=>s+l.qtd,0)}</td><td></td>
+  <td class="num">${num(totalGeral)}</td><td class="num">100,00%</td><td></td><td></td></tr></tfoot>
+  </table></div></div>`;
+}
+function definirContagem(i,v){
+ const q=parseInt(v);
+ if(isNaN(q)||q<0)delete contagemQtd[i];else contagemQtd[i]=q;
+ renderListaEstoque();
+}
+function salvarContagem(){
+ const mudancas=Object.entries(contagemQtd).filter(([i,q])=>pecas[i].qtd!==q);
+ if(!mudancas.length)return alert('Nenhuma quantidade foi alterada na contagem');
+ pedirSenha('Salvar contagem • '+mudancas.length+' alteração(ões)',()=>{
+  mudancas.forEach(([i,q])=>pecas[i].qtd=q);
+  contagemQtd={};renderEstoque();renderSelects();renderListaEstoque();
+  alert('Contagem salva e estoque atualizado');
+ });
+}
+/* PEDIDO AO FORNECEDOR + DANFE */
+function abrirPedidoFornecedor(){
+ pedidoForn={};buscaFornecedor.value='';empresaOutra.value='';
+ renderPedidoFornecedor();abrir('telaPedidoFornecedor');
+}
+function renderPedidoFornecedor(){
+ const busca=(buscaFornecedor.value||'').toLowerCase();
+ listaFornecedor.innerHTML=pecas.filter(p=>p.nome.toLowerCase().includes(busca)).map(p=>{
+  const i=pecas.indexOf(p),q=pedidoForn[i]||0;
+  return `<div class="item" style="cursor:default">
+   <div class="item-info"><img class="foto-produto" src="${p.foto}">
+   <div><strong>${p.nome}</strong><small>${p.categoria} • custo ${fmt(p.custo)} • tem ${p.qtd} un.</small></div></div>
+   <div class="qtd-pedido">
+    <button class="menos" onclick="ajustarForn(${i},-1)">−</button>
+    <input type="number" min="0" value="${q}" onchange="definirForn(${i},this.value)">
+    <button class="mais" onclick="ajustarForn(${i},1)">+</button>
+   </div></div>`;
+ }).join('')||'<p style="text-align:center;color:#6b7280;margin-top:24px">Nenhuma peça encontrada</p>';
+ const sel=Object.entries(pedidoForn).filter(([,q])=>q>0);
+ fornItens.textContent=sel.length;
+ fornQtd.textContent=sel.reduce((s,[,q])=>s+q,0);
+ fornTotal.textContent=fmt(sel.reduce((s,[i,q])=>s+pecas[i].custo*q,0));
+}
+function definirForn(i,v){
+ const q=parseInt(v);
+ if(isNaN(q)||q<=0)delete pedidoForn[i];else pedidoForn[i]=q;
+ renderPedidoFornecedor();
+}
+function ajustarForn(i,passo){
+ pedidoForn[i]=Math.max(0,(pedidoForn[i]||0)+passo);
+ if(pedidoForn[i]===0)delete pedidoForn[i];
+ if(navigator.vibrate)navigator.vibrate(15);
+ renderPedidoFornecedor();
+}
+function chaveAcesso(){
+ let c='3526'+String(Date.now()).slice(-10);
+ while(c.length<44)c+=Math.floor(Math.random()*10);
+ return c.slice(0,44).replace(/(\d{4})(?=\d)/g,'$1 ');
+}
+function enviarPedidoFornecedor(){
+ const empresa=empresaFornecedor.value==='Outra empresa'?empresaOutra.value.trim():empresaFornecedor.value;
+ if(!empresa)return alert('Digita o nome da empresa');
+ const sel=Object.entries(pedidoForn).filter(([,q])=>q>0);
+ if(!sel.length)return alert('Escolhe pelo menos uma peça e a quantidade');
+ const itens=sel.map(([i,q],idx)=>({codigo:String(1001+idx),nome:pecas[i].nome,categoria:pecas[i].categoria,qtd:q,unit:pecas[i].custo}));
+ const total=itens.reduce((s,i)=>s+i.unit*i.qtd,0);
+ ultimoPedidoForn={empresa,itens,total,numero:String(Math.floor(100000+Math.random()*900000)),
+  serie:'001',chave:chaveAcesso(),data:new Date()};
+ danfePedido.innerHTML=montarDanfe(ultimoPedidoForn);
+ historicoForn.unshift({empresa,data:new Date().toLocaleDateString('pt-BR'),numero:ultimoPedidoForn.numero,
+  itens:itens.length,qtd:itens.reduce((s,i)=>s+i.qtd,0),total});
+ abrir('telaNotaFornecedor');
+}
+function montarDanfe(d){
+ const barras=d.chave.replace(/\D/g,'').split('').map(n=>`<i style="width:${(parseInt(n)%3)+2}px"></i>`).join('');
+ const data=d.data.toLocaleDateString('pt-BR'),hora=d.data.toLocaleTimeString('pt-BR');
+ const caixa=(rotulo,valor,flex)=>`<div class="caixa" ${flex?`style="flex:${flex}"`:''}><span class="rotulo">${rotulo}</span><span class="valor">${valor}</span></div>`;
+ return `
+ <div class="grade">
+  <div class="caixa" style="flex:2.2">
+   <span class="rotulo">Identificação do emitente</span>
+   <div style="font-size:19px;font-weight:bold;margin:4px 0">GR PARTS</div>
+   <div>Peças e acessórios para celular<br>Mirassol - SP<br>Fone: (17) 99999-9999</div>
+  </div>
+  <div class="caixa" style="flex:1.2;text-align:center">
+   <div style="font-size:20px;font-weight:bold">DANFE</div>
+   <div>Documento Auxiliar da<br>Nota Fiscal Eletrônica</div>
+   <div style="margin-top:8px;text-align:left">0 - ENTRADA<br><b>1 - SAÍDA</b></div>
+   <div style="margin-top:8px"><b>Nº ${d.numero}</b><br>SÉRIE ${d.serie}</div>
+  </div>
+  <div class="caixa" style="flex:2">
+   <span class="rotulo">Chave de acesso</span>
+   <div class="barras-danfe">${barras}</div>
+   <div style="font-size:10px;letter-spacing:.5px">${d.chave}</div>
+   <div style="margin-top:7px">Consulta de autenticidade no portal nacional da NF-e<br>www.nfe.fazenda.gov.br/portal</div>
+  </div>
+ </div>
+ <div class="grade">
+  ${caixa('Natureza da operação','Pedido de compra de peças',2)}
+  ${caixa('Protocolo de autorização de uso',d.numero+' • '+data+' '+hora,2)}
+ </div>
+ <div class="grade">
+  ${caixa('Inscrição estadual','000.000.000.000')}
+  ${caixa('Inscrição estadual do subst. tributário','')}
+  ${caixa('CNPJ','00.000.000/0001-00')}
+ </div>
+ <div class="secao">Destinatário / Remetente</div>
+ <div class="grade">
+  ${caixa('Nome / Razão social',d.empresa.toUpperCase(),2.4)}
+  ${caixa('CNPJ / CPF','00.000.000/0001-00')}
+  ${caixa('Data da emissão',data)}
+ </div>
+ <div class="grade">
+  ${caixa('Endereço','Fornecedor de peças para celular',2.4)}
+  ${caixa('Bairro / Distrito','Centro')}
+  ${caixa('CEP','15130-000')}
+  ${caixa('Data da saída/entrada',data)}
+ </div>
+ <div class="grade">
+  ${caixa('Município','Mirassol')}
+  ${caixa('Fone / Fax','(17) 99999-9999')}
+  ${caixa('UF','SP')}
+  ${caixa('Inscrição estadual','Isento')}
+  ${caixa('Hora da saída',hora)}
+ </div>
+ <div class="secao">Fatura</div>
+ <div class="caixa">Pagamento a combinar com o fornecedor • Valor total: <b>${fmt(d.total)}</b></div>
+ <div class="secao">Cálculo do imposto</div>
+ <div class="grade">
+  ${caixa('Base de cálculo do ICMS','0,00')}${caixa('Valor do ICMS','0,00')}
+  ${caixa('Base de cálculo ICMS ST','0,00')}${caixa('Valor do ICMS ST','0,00')}
+  ${caixa('Valor total dos produtos',num(d.total))}
+ </div>
+ <div class="grade">
+  ${caixa('Valor do frete','0,00')}${caixa('Valor do seguro','0,00')}
+  ${caixa('Desconto','0,00')}${caixa('Outras despesas acessórias','0,00')}
+  ${caixa('Valor do IPI','0,00')}${caixa('Valor total da nota',num(d.total))}
+ </div>
+ <div class="secao">Transportador / Volumes transportados</div>
+ <div class="grade">
+  ${caixa('Razão social','A combinar',2)}${caixa('Frete por conta','9 - Sem frete')}
+  ${caixa('Código ANTT','')}${caixa('Placa do veículo','')}${caixa('UF','SP')}
+ </div>
+ <div class="grade">
+  ${caixa('Quantidade',d.itens.reduce((s,i)=>s+i.qtd,0))}${caixa('Espécie','Caixa')}
+  ${caixa('Marca','GR PARTS')}${caixa('Numeração',d.numero)}
+  ${caixa('Peso bruto','0,000')}${caixa('Peso líquido','0,000')}
+ </div>
+ <div class="secao">Dados do produto / serviço</div>
+ <table>
+  <tr><th>Cód.</th><th>Descrição do produto / serviço</th><th>NCM/SH</th><th>CST</th><th>CFOP</th><th>UN</th>
+  <th>Qtd.</th><th>Valor unit.</th><th>Valor total</th><th>BC ICMS</th><th>Valor ICMS</th><th>Valor IPI</th><th>Alíq. ICMS</th><th>Alíq. IPI</th></tr>
+  ${d.itens.map(it=>`<tr><td>${it.codigo}</td><td><b>${it.nome.toUpperCase()}</b><br>${it.categoria}</td>
+   <td>8517.12.31</td><td>000</td><td>5102</td><td>UN</td><td class="num">${num(it.qtd)}</td>
+   <td class="num">${num(it.unit)}</td><td class="num"><b>${num(it.unit*it.qtd)}</b></td>
+   <td class="num">0,00</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">0,00</td><td class="num">0,00</td></tr>`).join('')}
+ </table>
+ <div class="secao">Dados adicionais</div>
+ <div class="grade">
+  <div class="caixa" style="flex:2"><span class="rotulo">Informações complementares</span>
+  Pedido de novas peças solicitado pela GR PARTS. Aguardamos confirmação de disponibilidade, prazo de entrega e forma de pagamento.</div>
+  <div class="caixa"><span class="rotulo">Reservado ao fisco</span></div>
+ </div>`;
+}
+function imprimirNota(id){
+ document.querySelectorAll('.para-imprimir').forEach(p=>p.classList.remove('para-imprimir'));
+ document.getElementById(id).classList.add('para-imprimir');
+ window.print();
+}
+async function baixarOuCompartilhar(canvas,nome,titulo){
+ canvas.toBlob(async blob=>{
+  const arquivo=new File([blob],nome,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
+   try{await navigator.share({files:[arquivo],title:titulo});return}catch(e){if(e.name==='AbortError')return}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();
+  URL.revokeObjectURL(a.href);alert('Imagem baixada. Agora é só compartilhar ela.');
+ },'image/png');
+}
+function compartilharLista(){
+ const {linhas,totalGeral}=linhasPlanilha();
+ const canvas=document.createElement('canvas');canvas.width=1180;canvas.height=190+linhas.length*46;
+ const x=canvas.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,canvas.width,canvas.height);
+ x.fillStyle='#d96c00';x.fillRect(0,0,canvas.width,58);
+ x.fillStyle='#fff';x.font='bold 27px Arial';x.fillText('ESTOQUE - GR PARTS',24,39);
+ x.textAlign='right';x.fillText(new Date().toLocaleDateString('pt-BR'),1156,39);x.textAlign='left';
+ const cols=[['Produtos',24],['Unid',500],['Quant',580],['Valor Unit',680],['Valor Total',820],['% Individual',960],['% Acumulada',1060],['Grupo',1140]];
+ x.fillStyle='#f3f4f6';x.fillRect(0,58,canvas.width,44);
+ x.fillStyle='#374151';x.font='bold 18px Arial';
+ cols.forEach(c=>x.fillText(c[0],c[1],87));
+ let y=102;
+ linhas.forEach((l,idx)=>{
+  if(idx%2){x.fillStyle='#fafbfc';x.fillRect(0,y-28,canvas.width,46)}
+  x.fillStyle='#1a1a2e';x.font='bold 19px Arial';
+  let nome=l.p.nome;if(nome.length>34)nome=nome.slice(0,34);
+  x.fillText(nome,24,y);x.font='19px Arial';
+  x.fillText('UN',500,y);x.fillText(l.qtd,580,y);
+  x.fillText(num(l.p.preco),680,y);x.fillText(num(l.total),820,y);
+  x.fillText(l.pctInd.toFixed(2).replace('.',',')+'%',960,y);
+  x.fillText(l.pctAcum.toFixed(2).replace('.',',')+'%',1060,y);
+  x.fillStyle=l.grupo==='A'?'#00a896':l.grupo==='B'?'#ff6b35':'#9ca3af';
+  x.beginPath();x.arc(1152,y-7,16,0,7);x.fill();
+  x.fillStyle='#fff';x.font='bold 18px Arial';x.textAlign='center';x.fillText(l.grupo,1152,y);x.textAlign='left';
+  x.strokeStyle='#e3e7ef';x.beginPath();x.moveTo(0,y+18);x.lineTo(canvas.width,y+18);x.stroke();
+  y+=46;
+ });
+ x.fillStyle='#1a1a2e';x.fillRect(0,y-28,canvas.width,52);
+ x.fillStyle='#fff';x.font='bold 20px Arial';x.fillText('TOTAL',24,y+4);
+ x.fillText(linhas.reduce((s,l)=>s+l.qtd,0),580,y+4);
+ x.fillText(num(totalGeral),820,y+4);x.fillText('100,00%',960,y+4);
+ baixarOuCompartilhar(canvas,'lista-estoque-gr-parts.png','Lista de estoque GR PARTS');
+}
+function compartilharDanfe(){
+ if(!ultimoPedidoForn)return;
+ const d=ultimoPedidoForn,canvas=document.createElement('canvas');
+ canvas.width=1240;canvas.height=900+d.itens.length*54;
+ const x=canvas.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,canvas.width,canvas.height);
+ x.strokeStyle='#000';x.fillStyle='#000';x.lineWidth=2;x.strokeRect(20,20,1200,canvas.height-40);
+ const caixa=(px,py,w,h,rotulo,valor)=>{
+  x.strokeRect(px,py,w,h);x.font='13px Arial';x.fillText(rotulo.toUpperCase(),px+10,py+20);
+  x.font='bold 19px Arial';x.fillText(String(valor),px+10,py+48);
+ };
+ const secao=(py,texto)=>{
+  x.fillStyle='#eee';x.fillRect(20,py,1200,32);x.strokeRect(20,py,1200,32);
+  x.fillStyle='#000';x.font='bold 16px Arial';x.fillText(texto.toUpperCase(),30,py+22);
+ };
+ x.font='bold 34px Arial';x.fillText('GR PARTS',40,70);
+ x.font='18px Arial';x.fillText('Peças e acessórios para celular',40,100);
+ x.fillText('Mirassol - SP',40,126);
+ x.strokeRect(430,20,250,150);x.textAlign='center';
+ x.font='bold 34px Arial';x.fillText('DANFE',555,68);
+ x.font='16px Arial';x.fillText('Documento Auxiliar da',555,96);x.fillText('Nota Fiscal Eletrônica',555,118);
+ x.font='bold 19px Arial';x.fillText('Nº '+d.numero+'  SÉRIE '+d.serie,555,150);x.textAlign='left';
+ let bx=710;d.chave.replace(/\D/g,'').split('').forEach(n=>{const w=(parseInt(n)%3+2)*2;x.fillRect(bx,42,w,58);bx+=w+4});
+ x.font='15px Arial';x.fillText('CHAVE DE ACESSO',710,32);
+ x.font='16px Arial';x.fillText(d.chave.slice(0,44),710,128);
+ x.fillText('Consulta: www.nfe.fazenda.gov.br/portal',710,154);
+ caixa(20,170,600,64,'Natureza da operação','Pedido de compra de peças');
+ caixa(620,170,600,64,'Data da emissão',d.data.toLocaleString('pt-BR'));
+ caixa(20,234,400,64,'Inscrição estadual','000.000.000.000');
+ caixa(420,234,400,64,'Inscrição estadual do subst. tributário','');
+ caixa(820,234,400,64,'CNPJ','00.000.000/0001-00');
+ secao(298,'Destinatário / Remetente');
+ caixa(20,330,700,64,'Nome / Razão social',d.empresa.toUpperCase());
+ caixa(720,330,300,64,'CNPJ / CPF','00.000.000/0001-00');
+ caixa(1020,330,200,64,'UF','SP');
+ caixa(20,394,700,64,'Endereço','Fornecedor de peças para celular');
+ caixa(720,394,300,64,'Município','Mirassol');
+ caixa(1020,394,200,64,'CEP','15130-000');
+ secao(458,'Cálculo do imposto');
+ caixa(20,490,300,64,'Base de cálculo do ICMS','0,00');
+ caixa(320,490,300,64,'Valor do ICMS','0,00');
+ caixa(620,490,300,64,'Valor total dos produtos',num(d.total));
+ caixa(920,490,300,64,'Valor total da nota',num(d.total));
+ secao(554,'Dados do produto / serviço');
+ const cols=[['Cód.',20,80],['Descrição do produto',100,430],['NCM',530,110],['CST',640,70],['CFOP',710,80],['UN',790,60],['Qtd.',850,80],['Valor unit.',930,130],['Valor total',1060,160]];
+ let y=586;
+ x.fillStyle='#f2f2f2';x.fillRect(20,y,1200,38);x.strokeRect(20,y,1200,38);x.fillStyle='#000';x.font='bold 15px Arial';
+ cols.forEach(c=>x.fillText(c[0],c[1]+8,y+25));
+ y+=38;x.font='17px Arial';
+ d.itens.forEach(it=>{
+  x.strokeRect(20,y,1200,54);
+  x.fillText(it.codigo,28,y+34);
+  let nome=it.nome.toUpperCase();if(nome.length>34)nome=nome.slice(0,34);
+  x.font='bold 17px Arial';x.fillText(nome,108,y+24);
+  x.font='14px Arial';x.fillText(it.categoria,108,y+45);x.font='17px Arial';
+  x.fillText('8517.12.31',538,y+34);x.fillText('000',648,y+34);x.fillText('5102',718,y+34);
+  x.fillText('UN',798,y+34);x.fillText(num(it.qtd),858,y+34);
+  x.textAlign='right';x.fillText(num(it.unit),1052,y+34);x.font='bold 17px Arial';
+  x.fillText(num(it.unit*it.qtd),1212,y+34);x.textAlign='left';x.font='17px Arial';
+  y+=54;
+ });
+ secao(y,'Dados adicionais');y+=32;
+ x.strokeRect(20,y,1200,86);x.font='13px Arial';x.fillText('INFORMAÇÕES COMPLEMENTARES',30,y+22);
+ x.font='17px Arial';
+ x.fillText('Pedido de novas peças solicitado pela GR PARTS.',30,y+50);
+ x.fillText('Aguardamos confirmação, prazo de entrega e forma de pagamento.',30,y+74);
+ baixarOuCompartilhar(canvas,'danfe-gr-parts-'+d.numero+'.png','DANFE GR PARTS');
+}
+/* PEDIDOS DE CLIENTES */
+function tagStatus(s){
+ return s==='Pendente'?'<span class="tag roxo">PENDENTE</span>':s==='Chegou'?'<span class="tag verde">CHEGOU</span>':'<span class="tag cinza">ENTREGUE</span>';
+}
+function renderPedidos(){
+ statPendentes.textContent=pedidos.filter(p=>p.status==='Pendente').length;
+ statChegaram.textContent=pedidos.filter(p=>p.status==='Chegou').length;
+ statReceber.textContent=fmt(pedidos.filter(p=>p.status!=='Entregue').reduce((s,p)=>s+restante(p),0));
+ filtrosPedidos.innerHTML=['Todos','Pendente','Chegou','Entregue'].map(s=>{
+  const q=s==='Todos'?pedidos.length:pedidos.filter(p=>p.status===s).length;
+  return `<button class="filtro ${filtroPedido===s?'ativo':''}" onclick="filtroPedido='${s}';renderPedidos()">${s} ${q}</button>`;
+ }).join('');
+ filtrosCategorias.innerHTML=['Todas',...new Set(pedidos.map(p=>p.categoria))].map(c=>
+  `<button class="filtro ${filtroCategoria===c?'ativo':''}" onclick="filtroCategoria='${c}';renderPedidos()">${c}</button>`).join('');
+ const busca=(buscaPedido.value||'').toLowerCase();
+ const lista=pedidos.filter(p=>(filtroPedido==='Todos'||p.status===filtroPedido)&&
+  (filtroCategoria==='Todas'||p.categoria===filtroCategoria)&&
+  (p.cliente.toLowerCase().includes(busca)||p.peca.toLowerCase().includes(busca)));
+ listaPedidos.innerHTML=lista.length?lista.map(p=>{
+  const i=pedidos.indexOf(p),pct=p.valor?Math.round(p.pago/p.valor*100):0;
+  return `<div class="pedido-card" onclick="abrirPedido(${i})">
+   <div class="pedido-topo"><div><strong>${p.peca}</strong><small>#${p.id} • ${p.cliente} • ${p.categoria}</small>
+   <small>Previsão: ${p.previsao||'sem data'}</small></div>${tagStatus(p.status)}</div>
+   <div class="barra"><i style="width:${pct}%;background:#7209b7"></i></div>
+   <div class="pedido-valores"><div>Total<strong>${fmt(p.valor)}</strong></div>
+   <div>Já pago<strong style="color:#00a896">${fmt(p.pago)}</strong></div>
+   <div>Falta<strong style="color:${restante(p)>0?'#e63946':'#00a896'}">${fmt(restante(p))}</strong></div></div></div>`;
+ }).join(''):'<p style="text-align:center;color:#6b7280;margin-top:30px">Nenhum pedido nessa categoria</p>';
+ atualizarResumo();
+}
+function abrirCadastroPedido(){
+ pedPeca.value=pedValor.value=pedSinal.value=pedObs.value='';pedPrevisao.value='';
+ pedCategoria.selectedIndex=0;renderSelects();calcularRestantePedido();abrir('telaCadastroPedido');
+}
+function calcularRestantePedido(){
+ const total=parseFloat(pedValor.value)||0,sinal=parseFloat(pedSinal.value)||0;
+ pedTotalTxt.textContent=fmt(total);pedPagoTxt.textContent=fmt(sinal);
+ pedRestanteTxt.textContent=fmt(Math.max(0,total-sinal));
+}
+function salvarPedido(){
+ const peca=pedPeca.value.trim(),valor=parseFloat(pedValor.value);
+ const sinal=Math.min(parseFloat(pedSinal.value)||0,valor||0);
+ if(!peca)return alert('Digita a peça encomendada');
+ if(!valor||valor<=0)return alert('Digita o valor total');
+ pedidos.unshift({id:1000+Math.floor(Math.random()*9000)+pedidos.length,cliente:pedCliente.value,peca,
+  categoria:pedCategoria.value,valor,pago:sinal,status:'Pendente',
+  previsao:pedPrevisao.value?pedPrevisao.value.split('-').reverse().join('/'):'',obs:pedObs.value.trim(),
+  chat:[{de:'sistema',texto:'Pedido criado'+(sinal>0?' • sinal de '+fmt(sinal)+' recebido':''),hora:horaAgora()},
+        {de:'loja',texto:'Oi! Seu pedido da '+peca+' foi registrado. Te aviso quando chegar.',hora:horaAgora()}]});
+ if(sinal>0)somarFaturamento(sinal);
+ filtroPedido='Todos';filtroCategoria='Todas';renderPedidos();abrirPedido(0);
+}
+function abrirPedido(i){pedidoAberto=i;renderFichaPedido();abrir('telaPedido')}
+function renderFichaPedido(){
+ const p=pedidos[pedidoAberto];if(!p)return;
+ tituloPedido.textContent='Pedido #'+p.id;
+ const etapa=p.status==='Pendente'?1:p.status==='Chegou'?2:3;
+ const pct=p.valor?Math.round(p.pago/p.valor*100):0;
+ fichaPedido.innerHTML=`<div class="folha">
+  <div class="pedido-topo"><div><strong style="font-size:19px">${p.peca}</strong>
+  <small style="display:block;margin-top:3px">${p.cliente} • ${p.categoria}</small></div>${tagStatus(p.status)}</div>
+  <div class="etapas">
+   <div class="etapa feita"><div class="bola">✓</div><p>Pedido feito</p></div>
+   <div class="etapa ${etapa>=2?'feita':''}"><div class="bola">${etapa>=2?'✓':'2'}</div><p>Peça chegou</p></div>
+   <div class="etapa ${etapa>=3?'feita':''}"><div class="bola">${etapa>=3?'✓':'3'}</div><p>Entregue</p></div>
+  </div>
+  <div class="linha"><span>Previsão de chegada</span><strong>${p.previsao||'Sem data'}</strong></div>
+  ${p.obs?`<div class="linha"><span>Observação</span><strong>${p.obs}</strong></div>`:''}
+  <div class="linha"><span>Valor total</span><strong>${fmt(p.valor)}</strong></div>
+  <div class="linha"><span>Já pago</span><strong style="color:#00a896">${fmt(p.pago)} (${pct}%)</strong></div>
+  <div class="linha"><span>Falta receber</span><strong style="color:${restante(p)>0?'#e63946':'#00a896'}">${fmt(restante(p))}</strong></div>
+  <div class="barra"><i style="width:${pct}%;background:#00a896"></i></div></div>`;
+ acoesPedido.innerHTML=p.status==='Pendente'
+  ?'<button class="btn roxo" style="margin-top:16px" onclick="marcarChegou()">Marcar que a peça chegou</button>'
+  :p.status==='Chegou'
+  ?'<button class="btn verde" style="margin-top:16px" onclick="entregarPedido()">Entregar ao cliente</button>'
+  :'<button class="btn cinza" style="margin-top:16px" disabled>Pedido finalizado</button>';
+ mensagens.innerHTML=p.chat.map(m=>`<div class="msg ${m.de}">${m.texto}<small>${m.hora}</small></div>`).join('');
+ mensagens.scrollTop=mensagens.scrollHeight;
+ renderPedidos();
+}
+function registrarNoChat(texto){pedidos[pedidoAberto].chat.push({de:'sistema',texto,hora:horaAgora()})}
+function abaterValor(){
+ const p=pedidos[pedidoAberto],v=parseFloat(valorAbater.value);
+ if(!v||v<=0)return alert('Digita o valor que o cliente pagou');
+ if(v>restante(p))return alert('Esse valor passa do que falta, que é '+fmt(restante(p)));
+ pedirSenha(`Abater ${fmt(v)} do pedido #${p.id}`,()=>{
+  p.pago+=v;somarFaturamento(v);valorAbater.value='';
+  registrarNoChat('Pagamento de '+fmt(v)+' recebido • falta '+fmt(restante(p)));
+  if(restante(p)===0)registrarNoChat('Pedido quitado');
+  historico.insertAdjacentHTML('afterbegin',`<div class="item"><div><strong>${p.peca}</strong><small>Abatimento pedido #${p.id} • ${p.cliente}</small></div><span class="positivo">+ ${fmt(v)}</span></div>`);
+  renderFichaPedido();
+ });
+}
+function atalhoAbater(v){valorAbater.value=v;abaterValor()}
+function abaterTudo(){
+ const falta=restante(pedidos[pedidoAberto]);
+ if(falta<=0)return alert('Esse pedido já tá quitado');
+ valorAbater.value=falta;abaterValor();
+}
+function marcarChegou(){
+ const p=pedidos[pedidoAberto];p.status='Chegou';
+ registrarNoChat('A peça chegou na loja');
+ p.chat.push({de:'loja',texto:'Sua peça chegou! Pode passar na loja pra retirar.',hora:horaAgora()});
+ if(navigator.vibrate)navigator.vibrate([60,50,60]);
+ renderFichaPedido();
+}
+function entregarPedido(){
+ const p=pedidos[pedidoAberto];
+ if(restante(p)>0&&!confirm('Ainda falta '+fmt(restante(p))+'. Entregar mesmo assim?'))return;
+ pedirSenha(`Entregar ${p.peca} para ${p.cliente}`,()=>{
+  p.status='Entregue';vendas++;
+  const cli=clientes.find(c=>c.nome===p.cliente);
+  if(cli){cli.compras++;cli.gasto+=p.valor;cli.ultima='Hoje';renderClientes()}
+  registrarNoChat('Pedido entregue ao cliente');atualizarResumo();renderFichaPedido();
+ });
+}
+function excluirPedido(){
+ if(!confirm('Excluir o pedido #'+pedidos[pedidoAberto].id+'?'))return;
+ pedidos.splice(pedidoAberto,1);renderPedidos();abrir('telaPedidos');
+}
+function enviarMensagem(){
+ const texto=textoChat.value.trim();if(!texto)return;
+ pedidos[pedidoAberto].chat.push({de:'loja',texto,hora:horaAgora()});
+ textoChat.value='';renderFichaPedido();
+ setTimeout(()=>{
+  const r=['Beleza, obrigado!','Combinado, passo aí então.','Perfeito, qualquer coisa me avisa.','Show, valeu!'];
+  if(!pedidos[pedidoAberto])return;
+  pedidos[pedidoAberto].chat.push({de:'cliente',texto:r[Math.floor(Math.random()*r.length)],hora:horaAgora()});
+  if(document.getElementById('telaPedido').classList.contains('ativa'))renderFichaPedido();
+ },1600);
+}
+function respostaPronta(texto){textoChat.value=texto;enviarMensagem()}
+function whatsPedido(){
+ const p=pedidos[pedidoAberto],cli=clientes.find(c=>c.nome===p.cliente);
+ const fone=cli?cli.fone.replace(/\D/g,''):'';
+ const texto=encodeURIComponent(`Oi ${p.cliente}, aqui é da GR PARTS sobre seu pedido da ${p.peca}. Status: ${p.status}. Falta ${fmt(restante(p))}.`);
+ window.open('https://wa.me/55'+fone+'?text='+texto);
+}
+/* CLIENTES */
+function renderClientes(){
+ const ranking=[...clientes].sort((a,b)=>b.compras-a.compras),top=ranking[0];
+ destaqueCliente.innerHTML=top?`<div class="top-cliente"><div class="avatar-grande">${top.nome[0].toUpperCase()}</div>
+  <div><small>Quem mais comprou</small><strong>${top.nome}</strong>
+  <small>${top.compras} compras • ${fmt(top.gasto)} no total</small></div></div>`:'';
+ totalClientes.textContent=clientes.length;
+ totalComprasClientes.textContent=fmt(clientes.reduce((s,c)=>s+c.gasto,0));
+ filtrosClientes.innerHTML=[['ranking','Ranking'],['gasto','Maior gasto'],['az','A-Z'],['recentes','Compraram por último']]
+  .map(o=>`<button class="filtro rosa ${ordemCliente===o[0]?'ativo':''}" onclick="ordemCliente='${o[0]}';renderClientes()">${o[1]}</button>`).join('');
+ let lista=[...clientes];
+ if(ordemCliente==='ranking')lista.sort((a,b)=>b.compras-a.compras);
+ if(ordemCliente==='gasto')lista.sort((a,b)=>b.gasto-a.gasto);
+ if(ordemCliente==='az')lista.sort((a,b)=>a.nome.localeCompare(b.nome));
+ if(ordemCliente==='recentes')lista.sort((a,b)=>(a.ultima==='Hoje'?0:1)-(b.ultima==='Hoje'?0:1));
+ const busca=(buscaCliente.value||'').toLowerCase();
+ lista=lista.filter(c=>c.nome.toLowerCase().includes(busca));
+ const maior=Math.max(...clientes.map(c=>c.compras),1);
+ listaClientes.innerHTML=lista.length?lista.map(c=>{
+  const i=clientes.indexOf(c),pos=ranking.indexOf(c)+1;
+  const classe=pos===1?'ouro':pos===2?'prata':pos===3?'bronze':'';
+  return `<div class="item" onclick="abrirCliente(${i})"><div class="item-info">
+   <div class="posicao ${classe}">${pos}º</div>
+   <div class="avatar-cli" style="background:${cores[i%cores.length]}">${c.nome[0].toUpperCase()}</div>
+   <div><strong>${c.nome}</strong><small>${c.aparelho||c.fone} • última compra: ${c.ultima}</small>
+   <div class="barra" style="width:130px"><i style="width:${Math.round(c.compras/maior*100)}%;background:#f72585"></i></div></div></div>
+   <div class="cli-dados"><strong>${c.compras} compras</strong><small>${fmt(c.gasto)}</small></div></div>`;
+ }).join(''):'<p style="text-align:center;color:#6b7280;margin-top:30px">Nenhum cliente encontrado</p>';
+}
+function abrirCadastroCliente(){
+ cliNome.value=cliFone.value=cliEmail.value=cliAparelho.value=cliObs.value='';
+ avatarPreview.textContent='?';abrir('telaCadastroCliente');
+}
+cliFone.addEventListener('input',()=>{
+ let v=cliFone.value.replace(/\D/g,'').slice(0,11);
+ if(v.length>6)v='('+v.slice(0,2)+') '+v.slice(2,7)+'-'+v.slice(7);
+ else if(v.length>2)v='('+v.slice(0,2)+') '+v.slice(2);
+ else if(v.length>0)v='('+v;
+ cliFone.value=v;
+});
+function salvarCliente(){
+ const nome=cliNome.value.trim(),fone=cliFone.value.trim();
+ if(!nome)return alert('Digita o nome do cliente');
+ if(fone.replace(/\D/g,'').length<10)return alert('Digita o WhatsApp completo');
+ clientes.unshift({nome,fone,email:cliEmail.value.trim(),aparelho:cliAparelho.value.trim(),
+  obs:cliObs.value.trim(),compras:0,gasto:0,ultima:'Nunca'});
+ renderClientes();renderSelects();abrir('telaClientes');
+}
+function abrirCliente(i){
+ clienteAberto=i;const c=clientes[i];
+ const pos=[...clientes].sort((a,b)=>b.compras-a.compras).indexOf(c)+1;
+ fichaCliente.innerHTML=`<div class="top-cliente"><div class="avatar-grande">${c.nome[0].toUpperCase()}</div>
+  <div><small>${pos}º no ranking</small><strong>${c.nome}</strong><small>${c.aparelho||'Aparelho não informado'}</small></div></div>
+  <div class="resumo" style="margin-bottom:16px"><div><small>Compras</small><strong>${c.compras}</strong></div>
+  <div><small>Total gasto</small><strong>${fmt(c.gasto)}</strong></div></div>
+  <div class="folha">
+   <div class="linha"><span>WhatsApp</span><strong>${c.fone}</strong></div>
+   <div class="linha"><span>E-mail</span><strong>${c.email||'Não informado'}</strong></div>
+   <div class="linha"><span>Ticket médio</span><strong>${c.compras?fmt(c.gasto/c.compras):fmt(0)}</strong></div>
+   <div class="linha"><span>Última compra</span><strong>${c.ultima}</strong></div>
+   ${c.obs?`<div class="linha"><span>Observação</span><strong>${c.obs}</strong></div>`:''}
+  </div>`;
+ btnWhatsCliente.onclick=()=>window.open('https://wa.me/55'+c.fone.replace(/\D/g,''));
+ abrir('telaCliente');
+}
+function registrarCompraCliente(){
+ const c=clientes[clienteAberto];
+ const v=parseFloat((prompt('Valor da compra de '+c.nome+':')||'').replace(',','.'));
+ if(!v||v<=0)return;
+ c.compras++;c.gasto+=v;c.ultima='Hoje';renderClientes();abrirCliente(clienteAberto);
+}
+function excluirCliente(){
+ if(!confirm('Excluir '+clientes[clienteAberto].nome+'?'))return;
+ clientes.splice(clienteAberto,1);renderClientes();renderSelects();abrir('telaClientes');
+}
+/* LOGIN */
+let tentativas=0,bloqueadoAte=0;
+loginCpf.addEventListener('input',()=>{
+ let v=loginCpf.value.replace(/\D/g,'').slice(0,11);
+ v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+ loginCpf.value=v;
+});
+loginSenha.addEventListener('keydown',e=>{if(e.key==='Enter')validarLogin()});
+function verSenhaLogin(){loginSenha.type=loginSenha.type==='password'?'text':'password'}
+function cpfOk(){
+ if(loginCpf.value.replace(/\D/g,'').length===11)return true;
+ loginErro.textContent='Digita seu CPF completo';loginCpf.focus();return false;
+}
+function validarLogin(){
+ if(Date.now()<bloqueadoAte)return;
+ if(!cpfOk())return;
+ if(loginSenha.value===SENHA){entrar();return}
+ tentativas++;loginSenha.value='';
+ if(navigator.vibrate)navigator.vibrate([60,40,60]);
+ if(tentativas>=3){bloqueadoAte=Date.now()+30000;tentativas=0;btnEntrar.disabled=true;contagemBloqueio()}
+ else loginErro.textContent=`Senha incorreta • ${3-tentativas} tentativa(s) restante(s)`;
+}
+function contagemBloqueio(){
+ const resta=Math.ceil((bloqueadoAte-Date.now())/1000);
+ if(resta<=0){loginErro.textContent='';btnEntrar.disabled=false;return}
+ loginErro.textContent=`Acesso bloqueado por ${resta}s`;setTimeout(contagemBloqueio,500);
+}
+function entrarBio(){
+ if(!cpfOk())return;
+ btnEntrar.textContent='Verificando...';
+ setTimeout(()=>{btnEntrar.textContent='Entrar';entrar()},900);
+}
+function entrar(){
+ loginErro.textContent='';loginSenha.value='';
+ if(navigator.vibrate)navigator.vibrate([60,50,60]);
+ document.getElementById('login').classList.add('sumiu');
+}
+function sair(){fechar();document.getElementById('login').classList.remove('sumiu')}
+
+renderSelects();renderEstoque();renderPedidos();renderClientes();atualizarResumo();
+</script>
+</body>
+</html>
