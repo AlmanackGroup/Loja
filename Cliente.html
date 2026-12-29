@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GR PARTS • Área do Cliente</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+:root{--tema1:#7209b7;--tema2:#f72585;--azul:#4361ee;--verde:#00a896;--fundo:#0d0d1a}
+body{background:#07070f;color:#fff;display:flex;justify-content:center;min-height:100vh;overflow-x:hidden}
+button{cursor:pointer;border:none;font-family:Arial,sans-serif}
+input,select{font-family:Arial,sans-serif}
+svg.icone{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes subir{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes flutuar{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(8deg)}}
+@keyframes brilho{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(247,37,133,.55)}100%{box-shadow:0 0 0 16px rgba(247,37,133,0)}}
+@keyframes cair{to{transform:translateY(105vh) rotate(720deg);opacity:0}}
+@keyframes sino{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+#telaLogin{position:fixed;inset:0;z-index:100;display:flex;justify-content:center;overflow-y:auto;padding:26px 18px;
+background:radial-gradient(circle at 15% 10%,rgba(114,9,183,.55),transparent 42%),
+radial-gradient(circle at 88% 22%,rgba(247,37,133,.42),transparent 40%),
+radial-gradient(circle at 50% 105%,rgba(67,97,238,.55),transparent 48%),#0d0d1a}
+#telaLogin.sumiu{display:none}
+.orbe{position:fixed;border-radius:50%;opacity:.75;pointer-events:none;animation:flutuar 7s ease-in-out infinite}
+.login-box{width:100%;max-width:400px;margin:auto;position:relative;z-index:2;animation:subir .55s ease both}
+.logo{font-size:44px;font-weight:bold;font-style:italic;text-align:center;letter-spacing:-1.5px}
+.logo span{background:linear-gradient(90deg,#4cc9f0,var(--tema1),var(--tema2),#4cc9f0);background-size:300% 100%;
+-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 5s ease infinite}
+.logo-sub{text-align:center;color:#b9bce0;font-size:14px;margin:8px 0 30px}
+.vidro{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:28px;
+padding:30px 26px;backdrop-filter:blur(18px);box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.vidro h2{font-size:25px;margin-bottom:6px}.vidro p{color:#b9bce0;font-size:14px;margin-bottom:8px}
+label{font-size:13px;font-weight:bold;color:#cfd2f2;display:block;margin:18px 0 8px}
+.campo{width:100%;padding:16px;border:1.5px solid rgba(255,255,255,.18);border-radius:15px;font-size:16px;
+outline:none;background:rgba(255,255,255,.08);color:#fff;transition:.2s}
+.campo::placeholder{color:#8b8fc0}.campo:focus{border-color:var(--tema2);box-shadow:0 0 0 4px rgba(247,37,133,.18)}
+.campo option{color:#1a1a2e}
+.btn{width:100%;padding:17px;border-radius:15px;color:#fff;font-weight:bold;font-size:16px;margin-top:24px;
+background:linear-gradient(90deg,var(--azul),var(--tema1),var(--tema2));background-size:200% 100%;
+box-shadow:0 16px 32px rgba(114,9,183,.45);transition:.25s}
+.btn:hover{background-position:100% 0}.btn:active{transform:scale(.97)}
+.btn-claro{background:rgba(255,255,255,.10);box-shadow:none;border:1px solid rgba(255,255,255,.18)}
+.erro{min-height:20px;color:#ff6b81;font-size:13px;font-weight:bold;text-align:center;margin-top:14px}
+.dica{text-align:center;color:#8b8fc0;font-size:12px;margin-top:18px;line-height:1.6}
+.troca{text-align:center;margin-top:20px;font-size:14px;color:#b9bce0}
+.troca b{color:#4cc9f0;cursor:pointer}
+.app{width:100%;max-width:430px;min-height:100vh;background:var(--fundo);position:relative;
+padding:22px 18px 112px;overflow-x:hidden}
+.app:before{content:'';position:absolute;top:-170px;right:-130px;width:340px;height:340px;border-radius:50%;
+background:radial-gradient(circle,var(--tema1),transparent 68%);opacity:.55;pointer-events:none;transition:.5s}
+.app:after{content:'';position:absolute;top:330px;left:-180px;width:320px;height:320px;border-radius:50%;
+background:radial-gradient(circle,var(--tema2),transparent 68%);opacity:.34;pointer-events:none;transition:.5s}
+.app>*{position:relative;z-index:1}
+.topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;animation:subir .45s ease both}
+.usuario{display:flex;gap:12px;align-items:center;cursor:pointer}
+.avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+font-weight:bold;font-size:21px;color:#fff;background:linear-gradient(135deg,#ff8a3d,var(--tema2));
+border:3px solid rgba(255,255,255,.25);box-shadow:0 10px 22px rgba(247,37,133,.4)}
+.usuario small{color:#9da1c9}.usuario strong{font-size:18px}
+.topo-botoes{display:flex;gap:10px}
+.icone-btn{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.08);
+border:1px solid rgba(255,255,255,.14);color:#fff;position:relative;display:flex;align-items:center;justify-content:center}
+.icone-btn.tocando svg{animation:sino .5s ease}
+.badge{position:absolute;top:-3px;right:-3px;min-width:22px;height:22px;padding:0 6px;border-radius:20px;
+background:#e63946;color:#fff;border:3px solid var(--fundo);font-size:11px;font-weight:bold;
+display:none;align-items:center;justify-content:center}
+.badge.visivel{display:flex;animation:pulso .8s ease}
+.hero{border-radius:28px;padding:26px 24px;overflow:hidden;position:relative;margin-bottom:22px;
+background:linear-gradient(120deg,var(--azul),#3a0ca3,var(--tema1),var(--tema2));background-size:250% 250%;
+animation:brilho 9s ease infinite,subir .45s .07s ease both;box-shadow:0 22px 42px rgba(114,9,183,.42)}
+.hero:before{content:'';position:absolute;width:210px;height:210px;border-radius:50%;
+border:30px solid rgba(255,255,255,.13);right:-85px;top:-95px}
+.hero small{font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;opacity:.88}
+.hero h1{font-size:31px;line-height:1.12;margin:10px 0;max-width:280px}
+.hero p{opacity:.92;font-size:14px;line-height:1.5;max-width:285px}
+.hero button{margin-top:18px;padding:13px 20px;border-radius:30px;background:#fff;color:#3a0ca3;font-weight:bold}
+.carteira-mini{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;animation:subir .45s .14s ease both}
+.mini{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:20px;padding:17px;cursor:pointer}
+.mini small{color:#9da1c9;display:block;margin-bottom:6px}.mini strong{font-size:19px}
+.verde{color:#2ee6c8}.vermelho{color:#ff6b81}
+.busca{width:100%;padding:16px 18px;border-radius:30px;border:1px solid rgba(255,255,255,.15);
+background:rgba(255,255,255,.08);color:#fff;font-size:15px;outline:none;margin-bottom:16px}
+.busca::placeholder{color:#8b8fc0}.busca:focus{border-color:var(--tema2)}
+.filtros{display:flex;gap:9px;overflow-x:auto;padding-bottom:4px;margin-bottom:20px;scrollbar-width:none}
+.filtros::-webkit-scrollbar{display:none}
+.filtro{padding:11px 18px;border-radius:30px;background:rgba(255,255,255,.08);color:#cfd2f2;
+border:1px solid rgba(255,255,255,.14);font-weight:bold;font-size:13px;white-space:nowrap;
+display:flex;align-items:center;gap:7px}
+.filtro svg{width:15px;height:15px}
+.filtro.ativo{background:linear-gradient(90deg,var(--tema1),var(--tema2));color:#fff;border-color:transparent}
+h3{font-size:19px;margin-bottom:15px}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.produto{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:22px;
+overflow:hidden;animation:subir .45s ease both;transition:transform .2s;cursor:pointer}
+.produto:active{transform:scale(.97)}
+.produto-img{height:118px;display:flex;align-items:center;justify-content:center;position:relative}
+.produto-img>svg{width:58px;height:58px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+filter:drop-shadow(0 10px 16px rgba(0,0,0,.35))}
+.estoque-tag{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.38);padding:5px 9px;
+border-radius:20px;font-size:10px;font-weight:bold}
+.fav{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;
+background:rgba(0,0,0,.35);color:#fff;display:flex;align-items:center;justify-content:center}
+.fav svg{width:19px;height:19px}
+.fav.ativo{color:#ff5d8f}.fav.ativo svg{fill:#ff5d8f}
+.produto-info{padding:14px}.produto-info strong{font-size:14px;line-height:1.35;display:block;min-height:38px}
+.produto-info small{color:#9da1c9;display:block;margin:5px 0 10px}
+.preco{font-size:18px;font-weight:bold}
+.add{width:100%;margin-top:12px;padding:12px;border-radius:13px;color:#fff;font-weight:bold;
+background:linear-gradient(90deg,var(--azul),var(--tema1))}
+.add:disabled{background:#34344d;color:#8b8fc0}
+.tela{display:none;position:absolute;inset:0;background:var(--fundo);padding:22px 18px 112px;overflow-y:auto;z-index:10}
+.tela.ativa{display:block;animation:subir .3s ease both}
+.tela-topo{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.voltar{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;
+border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:20px;margin-bottom:14px}
+.linha{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.09);font-size:14px}
+.linha span{color:#9da1c9}.linha:last-child{border-bottom:none}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,255,255,.07);
+border:1px solid rgba(255,255,255,.11);border-radius:18px;padding:15px;margin-bottom:10px}
+.item small{color:#9da1c9;display:block;margin-top:3px}
+.qtd{display:flex;align-items:center;gap:9px}
+.qtd button{width:34px;height:34px;border-radius:11px;color:#fff;font-size:18px;font-weight:bold}
+.menos{background:#e63946}.mais{background:var(--verde)}
+.tag{padding:5px 11px;border-radius:20px;font-size:11px;font-weight:bold;color:#fff;white-space:nowrap}
+.tag.novo{background:var(--tema1)}.tag.pendente{background:#ff6b35}.tag.separado{background:var(--azul)}.tag.entregue{background:var(--verde)}
+.etapas{display:flex;margin:20px 2px 8px}.etapa{flex:1;text-align:center;position:relative}
+.bola{width:32px;height:32px;border-radius:50%;background:#2a2a44;color:#8b8fc0;display:flex;align-items:center;
+justify-content:center;font-weight:bold;margin:auto;position:relative;z-index:2;font-size:13px}
+.etapa.feita .bola{background:linear-gradient(135deg,var(--tema1),var(--tema2));color:#fff}
+.etapa p{font-size:10px;font-weight:bold;color:#8b8fc0;margin-top:7px}.etapa.feita p{color:#fff}
+.etapa:before{content:'';position:absolute;top:16px;left:-50%;width:100%;height:4px;background:#2a2a44}
+.etapa:first-child:before{display:none}.etapa.feita:before{background:var(--tema1)}
+.saldo-card{border-radius:28px;padding:26px;margin-bottom:18px;position:relative;overflow:hidden;
+background:linear-gradient(125deg,#00a896,var(--azul),var(--tema1));background-size:220% 220%;animation:brilho 8s ease infinite}
+.saldo-card small{opacity:.9;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
+.saldo{font-size:42px;font-weight:bold;margin:10px 0 6px}
+.atalhos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.atalhos button{padding:14px 4px;border-radius:14px;background:rgba(255,255,255,.09);color:#fff;
+border:1px solid rgba(255,255,255,.15);font-weight:bold}
+.pos{color:#2ee6c8;font-weight:bold;background:rgba(0,168,150,.18);padding:6px 10px;border-radius:20px;white-space:nowrap}
+.neg{color:#ff6b81;font-weight:bold;background:rgba(230,57,70,.18);padding:6px 10px;border-radius:20px;white-space:nowrap}
+.vazio{text-align:center;color:#9da1c9;padding:44px 20px;line-height:1.6}
+.vazio svg{width:58px;height:58px;stroke:#4a4a6e;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:14px}
+.lista-temas{display:flex;gap:14px;margin-top:6px}
+.tema{width:48px;height:48px;border-radius:50%;border:3px solid transparent;transition:.2s}
+.tema.ativo{border-color:#fff;transform:scale(1.14)}
+.modal{display:none;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.68);align-items:flex-end;justify-content:center}
+.modal.ativa{display:flex}
+.modal-box{background:#17172c;width:100%;max-width:430px;border-radius:30px 30px 0 0;padding:0 0 30px;
+overflow:hidden;animation:subir .32s ease both;max-height:92vh;overflow-y:auto}
+.detalhe-img{height:220px;display:flex;align-items:center;justify-content:center;position:relative}
+.detalhe-img>svg{width:104px;height:104px;stroke:#fff;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;
+filter:drop-shadow(0 18px 24px rgba(0,0,0,.4));animation:flutuar 4s ease-in-out infinite}
+.fechar-modal{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;
+background:rgba(0,0,0,.4);color:#fff;display:flex;align-items:center;justify-content:center}
+.detalhe-info{padding:24px}
+.detalhe-info h2{font-size:24px;line-height:1.25}
+.detalhe-info p{color:#9da1c9;line-height:1.6;margin:12px 0;font-size:14px}
+.menu{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;z-index:60;
+background:rgba(16,16,32,.92);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.12);
+display:flex;padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+.menu button{flex:1;background:none;color:#cfd2f2;padding:13px 2px;font-size:14px;white-space:nowrap}
+.menu button.ativo{color:var(--tema2);font-weight:bold}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);z-index:95;background:#fff;color:#1a1a2e;
+padding:15px 20px;border-radius:30px;font-weight:bold;font-size:14px;opacity:0;pointer-events:none;
+transition:.3s;box-shadow:0 18px 36px rgba(0,0,0,.4);max-width:90%;text-align:center}
+.toast.visivel{opacity:1;transform:translate(-50%,0)}
+.confete{position:fixed;top:-16px;z-index:99;width:10px;height:16px;border-radius:3px;pointer-events:none;animation:cair 2.4s ease-in forwards}
+</style>
+</head>
+<body>
+
+<div id="telaLogin">
+<div class="orbe" style="width:90px;height:90px;background:#7209b7;top:9%;left:7%"></div>
+<div class="orbe" style="width:55px;height:55px;background:#f72585;top:20%;right:10%;animation-delay:1.4s"></div>
+<div class="orbe" style="width:70px;height:70px;background:#4361ee;bottom:12%;left:13%;animation-delay:2.2s"></div>
+<div class="login-box">
+<div class="logo">GR<span>PARTS</span></div>
+<p class="logo-sub">Peças e acessórios para celular • Mirassol/SP</p>
+<div class="vidro" id="boxLogin">
+<h2>Bem-vindo de volta</h2>
+<p>Entra pra ver seus pedidos, sua carteira e pedir suas peças.</p>
+<label>Usuário</label>
+<input class="campo" id="loginUsuario" value="joao" placeholder="Seu usuário" autocomplete="username">
+<label>Senha</label>
+<input class="campo" id="loginSenha" type="password" value="123456" placeholder="Sua senha">
+<p class="erro" id="loginErro"></p>
+<button type="button" class="btn" id="btnEntrarCliente">Entrar na minha conta</button>
+<p class="dica">Conta de teste já preenchida: usuário <b>joao</b> • senha <b>123456</b></p>
+<p class="troca">Ainda não tem conta? <b onclick="trocarBox(true)">Criar conta</b></p>
+</div>
+<div class="vidro" id="boxCadastro" style="display:none">
+<h2>Criar minha conta</h2>
+<p>Leva menos de um minuto.</p>
+<label>Nome completo</label><input class="campo" id="cadNome" placeholder="Seu nome">
+<label>WhatsApp</label><input class="campo" id="cadFone" inputmode="numeric" placeholder="(17) 99999-9999">
+<label>Seu aparelho</label>
+<select class="campo" id="cadAparelho">
+<option>iPhone 11</option><option>iPhone 12</option><option>iPhone XR</option>
+<option>Samsung A54</option><option>Moto G54</option><option>Redmi Note 12</option><option>Outro</option>
+</select>
+<label>Usuário</label><input class="campo" id="cadUsuario" placeholder="Escolhe um usuário">
+<label>Senha</label><input class="campo" id="cadSenha" type="password" placeholder="Cria uma senha">
+<p class="erro" id="cadErro"></p>
+<button type="button" class="btn" id="btnCadastrarCliente">Criar conta e entrar</button>
+<p class="troca">Já tem conta? <b onclick="trocarBox(false)">Entrar</b></p>
+</div>
+</div>
+</div>
+
+<div class="app">
+<div class="topo">
+<div class="usuario" onclick="abrirTela('telaPerfil')">
+<div class="avatar" id="avatar">J</div>
+<div><small id="saudacao">Olá,</small><br><strong id="nomeCliente">João Pedro</strong></div></div>
+<div class="topo-botoes">
+<button class="icone-btn" id="btnSino" onclick="abrirTela('telaAvisos')">
+<svg class="icone" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 21a2 2 0 0 0 4 0"/></svg>
+<span class="badge" id="badgeAvisos"></span></button>
+<button class="icone-btn" onclick="abrirTela('telaCarrinho')">
+<svg class="icone" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+<span class="badge" id="badgeCarrinho"></span></button>
+</div>
+</div>
+
+<div class="hero">
+<small id="heroSelo">GR Parts</small>
+<h1 id="heroTitulo">Sua peça, sem sair de casa.</h1>
+<p id="heroTexto">Pede pelo site, acompanha cada etapa e só passa na loja pra retirar.</p>
+<button onclick="document.getElementById('busca').focus()">Ver peças</button>
+</div>
+
+<div class="carteira-mini">
+<div class="mini" onclick="abrirTela('telaCarteira')">
+<small>Saldo na carteira</small><strong class="verde" id="miniSaldo"></strong></div>
+<div class="mini" onclick="abrirTela('telaCarteira')">
+<small>Falta pagar</small><strong class="vermelho" id="miniFalta"></strong></div>
+</div>
+
+<input class="busca" id="busca" placeholder="Buscar tela, bateria, modelo..." oninput="renderProdutos()">
+<div class="filtros" id="filtros"></div>
+<h3 id="tituloGrade">Peças pra você</h3>
+<div class="grade" id="gradeProdutos"></div>
+
+<div class="tela" id="telaAvisos">
+<div class="tela-topo"><button class="voltar" onclick="fecharTelas()">
+<svg class="icone" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Avisos da loja</h2></div>
+<div id="listaAvisos"></div>
+</div>
+
+<div class="tela" id="telaCarrinho">
+<div class="tela-topo"><button class="voltar" onclick="fecharTelas()">
+<svg class="icone" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Meu carrinho</h2></div>
+<div id="listaCarrinho"></div>
+<div class="card" id="resumoCarrinho">
+<div class="linha"><span>Subtotal</span><strong id="cartSubtotal"></strong></div>
+<div class="linha"><span>Saldo da carteira</span><strong class="verde" id="cartSaldo"></strong></div>
+<div class="linha"><span>Total do pedido</span><strong id="cartTotal"></strong></div>
+</div>
+<label>Como você quer pagar?</label>
+<select class="campo" id="pagamento">
+<option>Pix na retirada</option>
+<option>Cartão na retirada</option>
+<option>Usar saldo da carteira</option>
+<option>Acertar depois com a loja</option>
+</select>
+<button class="btn" onclick="finalizarPedido()">Enviar pedido pra loja</button>
+</div>
+
+<div class="tela" id="telaPedidos">
+<div class="tela-topo"><button class="voltar" onclick="fecharTelas()">
+<svg class="icone" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Meus pedidos</h2></div>
+<div id="listaPedidos"></div>
+</div>
+
+<div class="tela" id="telaCarteira">
+<div class="tela-topo"><button class="voltar" onclick="fecharTelas()">
+<svg class="icone" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Minha carteira</h2></div>
+<div class="saldo-card">
+<small>Saldo disponível</small>
+<div class="saldo" id="saldoCarteira"></div>
+<p id="situacaoCarteira"></p>
+</div>
+<div class="carteira-mini">
+<div class="mini"><small>Total que falta pagar</small><strong class="vermelho" id="faltaPagar"></strong></div>
+<div class="mini"><small>Pedidos abertos</small><strong id="pedidosAbertos"></strong></div>
+</div>
+<div class="card">
+<strong>Colocar saldo na carteira</strong>
+<small style="color:#9da1c9;display:block;margin-top:5px">Paga no Pix e usa nas próximas compras.</small>
+<div class="atalhos">
+<button onclick="colocarSaldo(50)">R$ 50</button>
+<button onclick="colocarSaldo(100)">R$ 100</button>
+<button onclick="colocarSaldo(200)">R$ 200</button>
+<button onclick="colocarSaldo(500)">R$ 500</button>
+</div>
+</div>
+<h3>Movimentações</h3>
+<div id="listaExtrato"></div>
+</div>
+
+<div class="tela" id="telaPerfil">
+<div class="tela-topo"><button class="voltar" onclick="fecharTelas()">
+<svg class="icone" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2>Meu perfil</h2></div>
+<div class="card" style="text-align:center">
+<div class="avatar" id="avatarPerfil" style="width:84px;height:84px;font-size:34px;margin:auto">J</div>
+<h3 style="margin:16px 0 4px" id="perfilNome"></h3>
+<small style="color:#9da1c9" id="perfilFone"></small>
+</div>
+<div class="card">
+<strong>Cor do seu app</strong>
+<small style="color:#9da1c9;display:block;margin:5px 0 14px">Escolhe e o site inteiro muda na hora.</small>
+<div class="lista-temas" id="listaTemas"></div>
+</div>
+<div class="card">
+<div class="linha"><span>Usuário</span><strong id="perfilUsuario"></strong></div>
+<div class="linha"><span>Aparelho</span><strong id="perfilAparelho"></strong></div>
+<div class="linha"><span>Cliente desde</span><strong>2026</strong></div>
+<div class="linha"><span>Situação</span><strong class="verde" id="perfilSituacao"></strong></div>
+</div>
+<button class="btn btn-claro" onclick="toast('A loja foi avisada pelo WhatsApp')">Falar com a loja</button>
+<button class="btn" style="background:linear-gradient(90deg,#e63946,#f72585)" onclick="sair()">Sair da conta</button>
+</div>
+</div>
+
+<div class="modal" id="modalProduto" onclick="if(event.target===this)fecharDetalhe()">
+<div class="modal-box" id="detalheProduto"></div>
+</div>
+
+<nav class="menu" id="menuInferior">
+<button class="ativo" data-tela="inicio" onclick="irPara('inicio')">Início</button>
+<button data-tela="telaPedidos" onclick="irPara('telaPedidos')">Pedidos</button>
+<button data-tela="telaCarrinho" onclick="irPara('telaCarrinho')">Carrinho</button>
+<button data-tela="telaCarteira" onclick="irPara('telaCarteira')">Carteira</button>
+<button data-tela="telaPerfil" onclick="irPara('telaPerfil')">Perfil</button>
+</nav>
+<div class="toast" id="toastBox"></div>
+
+<script>
+const el=id=>document.getElementById(id);
+const fmt=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const svgCoracao='<svg class="icone" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+const icone={
+Tela:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+Bateria:'<rect x="2" y="8" width="17" height="8" rx="2"/><path d="M22 11v2M6 11v2M10 11v2"/>',
+Câmera:'<circle cx="12" cy="12" r="4"/><path d="M4 8h3l2-3h6l2 3h3v11H4z"/>',
+Conector:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',
+Tampa:'<rect x="7" y="2" width="10" height="20" rx="2"/><circle cx="12" cy="7" r="1.6"/>',
+Outro:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
+const vazioSvg={
+busca:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/></svg>',
+carrinho:'<svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>',
+pedido:'<svg viewBox="0 0 24 24"><path d="M4 2h16v20l-2-1.5L16 22l-2-1.5L12 22l-2-1.5L8 22l-2-1.5L4 22zM8 7h8M8 11h8"/></svg>',
+carteira:'<svg viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>',
+sino:'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 21a2 2 0 0 0 4 0"/></svg>'};
+let cliente={nome:'João Pedro',usuario:'joao',fone:'(17) 99123-4567',aparelho:'iPhone 11'};
+let saldo=150,carrinho={},categoria='Todas',favoritos=new Set([0]),temaAtual=0;
+const listaDeTemas=[
+{nome:'Roxo',c1:'#7209b7',c2:'#f72585'},
+{nome:'Azul',c1:'#4361ee',c2:'#4cc9f0'},
+{nome:'Verde',c1:'#00a896',c2:'#2ee6c8'},
+{nome:'Laranja',c1:'#ff6b35',c2:'#ffd60a'},
+{nome:'Vermelho',c1:'#e63946',c2:'#ff6b35'}];
+let produtos=[
+{nome:'Tela iPhone 11',cat:'Tela',preco:349.90,qtd:6,cor:'linear-gradient(135deg,#4361ee,#7209b7)',desc:'Tela original com garantia de 90 dias. Troca feita na loja em até 40 minutos.'},
+{nome:'Tela Samsung A54',cat:'Tela',preco:289.90,qtd:4,cor:'linear-gradient(135deg,#00a896,#4361ee)',desc:'Display AMOLED com brilho forte e digital funcionando perfeito.'},
+{nome:'Bateria iPhone XR',cat:'Bateria',preco:179.90,qtd:8,cor:'linear-gradient(135deg,#ff6b35,#f72585)',desc:'Bateria nova com saúde em 100% e garantia de 6 meses.'},
+{nome:'Bateria Samsung A54',cat:'Bateria',preco:189.90,qtd:5,cor:'linear-gradient(135deg,#f72585,#7209b7)',desc:'Capacidade original de 5000mAh, dura o dia inteiro de novo.'},
+{nome:'Câmera traseira iPhone 12',cat:'Câmera',preco:429.90,qtd:2,cor:'linear-gradient(135deg,#3a0ca3,#4361ee)',desc:'Câmera original testada, foco e modo noturno funcionando.'},
+{nome:'Conector de carga Moto G54',cat:'Conector',preco:89.90,qtd:11,cor:'linear-gradient(135deg,#ffd60a,#ff6b35)',desc:'Placa de carga completa, resolve falha de carregamento e microfone.'},
+{nome:'Tampa traseira Redmi Note 12',cat:'Tampa',preco:119.90,qtd:0,cor:'linear-gradient(135deg,#7209b7,#4361ee)',desc:'Tampa de vidro na cor original do aparelho.'},
+{nome:'Tela Moto G54',cat:'Tela',preco:259.90,qtd:3,cor:'linear-gradient(135deg,#00c2a8,#7209b7)',desc:'Tela 120Hz igual a original, toque rápido e imagem limpa.'}];
+let pedidos=[
+{id:1041,peca:'Bateria iPhone XR',valor:179.90,pago:50,status:'Separado',data:'28/12/2026'},
+{id:1038,peca:'Tela iPhone 11',valor:349.90,pago:349.90,status:'Entregue',data:[STRIPPED]
+let movimentacoes=[
+{descricao:'Crédito colocado na carteira',valor:200,data:'27/12/2026'},
+{descricao:'Sinal do pedido #1041',valor:-50,data:[STRIPPED]
+let avisos=[
+{titulo:'Seu pedido #1041 foi separado',texto:'Pode passar na loja pra retirar. Falta R$ 129,90.',lido:false},
+{titulo:'Promoção da semana',texto:'Tela de iPhone com película de brinde até sábado.',lido:false},
+{titulo:'Bem-vindo à GR PARTS',texto:'Agora você acompanha tudo por aqui, sem precisar chamar no WhatsApp.',lido:true}];
+function toast(texto){
+ const t=el('toastBox');t.textContent=texto;t.classList.add('visivel');
+ clearTimeout(t._tempo);t._tempo=setTimeout(()=>t.classList.remove('visivel'),2600);
+}
+function trocarBox(cadastro){
+ el('boxLogin').style.display=cadastro?'none':'block';
+ el('boxCadastro').style.display=cadastro?'block':'none';
+}
+function entrarCliente(){
+ const usuario=el('loginUsuario').value.trim();
+ const senha=el('loginSenha').value.trim();
+ if(!usuario||!senha){
+  el('loginErro').textContent='Preenche usuário e senha pra entrar';
+  return;
+ }
+ if(usuario.toLowerCase()==='joao'){
+  cliente={nome:'João Pedro',usuario:'joao',fone:'(17) 99123-4567',aparelho:'iPhone 11'};
+ }else{
+  cliente={nome:usuario,usuario:usuario,fone:'Sem WhatsApp',aparelho:'iPhone 11'};
+ }
+ abrirApp();
+}
+function cadastrarCliente(){
+ const nome=el('cadNome').value.trim(),usuario=el('cadUsuario').value.trim();
+ if(!nome||!usuario||el('cadSenha').value.length<4){
+  el('cadErro').textContent='Preenche nome, usuário e uma senha de pelo menos 4 dígitos';return;
+ }
+ cliente={nome,usuario,fone:el('cadFone').value.trim()||'Sem WhatsApp',aparelho:el('cadAparelho').value};
+ saldo=0;pedidos=[];movimentacoes=[];favoritos=new Set();
+ avisos=[{titulo:'Bem-vindo à GR PARTS',texto:'Conta criada. Já pode fazer seu primeiro pedido.',lido:false}];
+ abrirApp();toast('Conta criada. Bem-vindo, '+nome.split(' ')[0]+'!');
+}
+function abrirApp(){
+ el('telaLogin').style.display='none';
+ const hora=new Date().getHours();
+ el('saudacao').textContent=hora<12?'Bom dia,':hora<18?'Boa tarde,':'Boa noite,';
+ el('nomeCliente').textContent=cliente.nome;
+ el('avatar').textContent=el('avatarPerfil').textContent=cliente.nome[0].toUpperCase();
+ el('perfilNome').textContent=cliente.nome;el('perfilFone').textContent=cliente.fone;
+ el('perfilUsuario').textContent='@'+cliente.usuario;el('perfilAparelho').textContent=cliente.aparelho;
+ el('heroSelo').textContent='Pro seu '+cliente.aparelho;
+ el('heroTitulo').textContent=cliente.nome.split(' ')[0]+', sua peça tá aqui.';
+ el('heroTexto').textContent='Separamos peças compatíveis com o '+cliente.aparelho+' e tudo que você pedir dá pra acompanhar por aqui.';
+ renderTemas();renderTudo();window.scrollTo(0,0);
+}
+function sair(){el('telaLogin').style.display='flex';fecharTelas()}
+function renderTemas(){
+ el('listaTemas').innerHTML=listaDeTemas.map((t,i)=>
+  `<button class="tema ${temaAtual===i?'ativo':''}" title="${t.nome}"
+   style="background:linear-gradient(135deg,${t.c1},${t.c2})" onclick="setTema(${i})"></button>`).join('');
+}
+function setTema(i){
+ temaAtual=i;
+ document.documentElement.style.setProperty('--tema1',listaDeTemas[i].c1);
+ document.documentElement.style.setProperty('--tema2',listaDeTemas[i].c2);
+ renderTemas();toast('Tema '+listaDeTemas[i].nome+' aplicado');
+}
+function marcarMenu(tela){
+ document.querySelectorAll('.menu button').forEach(b=>
+  b.classList.toggle('ativo',b.dataset.tela===tela));
+}
+function abrirTela(id){
+ document.querySelectorAll('.tela').forEach(t=>t.classList.remove('ativa'));
+ el(id).classList.add('ativa');
+ marcarMenu(id);renderTudo();
+ if(id==='telaAvisos'){
+  el('btnSino').classList.add('tocando');
+  setTimeout(()=>{avisos.forEach(a=>a.lido=true);renderAvisos()},900);
+ }
+}
+function fecharTelas(){
+ document.querySelectorAll('.tela').forEach(t=>t.classList.remove('ativa'));
+ marcarMenu('inicio');renderTudo();
+}
+function irPara(tela){tela==='inicio'?fecharTelas():abrirTela(tela)}
+function faltaTotal(){return pedidos.filter(p=>p.status!=='Entregue')
+ .reduce((s,p)=>s+Math.max(0,p.valor-p.pago),0)}
+function renderProdutos(){
+ const cats=['Todas','Favoritos',...new Set(produtos.map(p=>p.cat))];
+ el('filtros').innerHTML=cats.map(c=>
+  `<button class="filtro ${categoria===c?'ativo':''}" onclick="categoria='${c}';renderProdutos()">
+   ${c==='Favoritos'?svgCoracao:''}${c}</button>`).join('');
+ el('tituloGrade').textContent=categoria==='Favoritos'?'Seus favoritos'
+  :categoria==='Todas'?'Peças pra você':'Peças de '+categoria;
+ const busca=(el('busca').value||'').toLowerCase();
+ const lista=produtos.map((p,i)=>({p,i})).filter(({p,i})=>
+  (categoria==='Todas'||(categoria==='Favoritos'?favoritos.has(i):p.cat===categoria))&&
+  p.nome.toLowerCase().includes(busca));
+ el('gradeProdutos').innerHTML=lista.length?lista.map(({p,i},n)=>`
+ <div class="produto" style="animation-delay:${n*0.06}s" onclick="abrirDetalhe(${i})">
+  <div class="produto-img" style="background:${p.cor}">
+   <span class="estoque-tag">${p.qtd>0?p.qtd+' em estoque':'Esgotado'}</span>
+   <button class="fav ${favoritos.has(i)?'ativo':''}" onclick="event.stopPropagation();favoritar(${i})">${svgCoracao}</button>
+   <svg viewBox="0 0 24 24">${icone[p.cat]||icone.Outro}</svg>
+  </div>
+  <div class="produto-info">
+   <strong>${p.nome}</strong><small>${p.cat} • retirada na loja</small>
+   <span class="preco">${fmt(p.preco)}</span>
+   <button class="add" ${p.qtd===0?'disabled':''} onclick="event.stopPropagation();adicionar(${i})">
+   ${p.qtd===0?'Avise-me quando chegar':'Adicionar ao carrinho'}</button>
+  </div>
+ </div>`).join('')
+ :`<div class="vazio" style="grid-column:1/-1">${vazioSvg.busca}<br>Nenhuma peça encontrada.<br>Chama a loja que a gente encomenda pra você.</div>`;
+}
+function favoritar(i){
+ favoritos.has(i)?favoritos.delete(i):favoritos.add(i);
+ renderProdutos();
+ toast(favoritos.has(i)?'Salvo nos favoritos':'Tirado dos favoritos');
+}
+function abrirDetalhe(i){
+ const p=produtos[i];
+ el('detalheProduto').innerHTML=`
+ <div class="detalhe-img" style="background:${p.cor}">
+  <button class="fechar-modal" onclick="fecharDetalhe()">
+   <svg class="icone" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  <svg viewBox="0 0 24 24">${icone[p.cat]||icone.Outro}</svg>
+ </div>
+ <div class="detalhe-info">
+  <span class="tag ${p.qtd>0?'entregue':'pendente'}">${p.qtd>0?p.qtd+' em estoque':'Esgotado no momento'}</span>
+  <h2 style="margin-top:14px">${p.nome}</h2>
+  <p>${p.desc}</p>
+  <div class="linha"><span>Categoria</span><strong>${p.cat}</strong></div>
+  <div class="linha"><span>Retirada</span><strong>Na loja, em Mirassol/SP</strong></div>
+  <div class="linha"><span>Preço</span><strong style="font-size:20px">${fmt(p.preco)}</strong></div>
+  <button class="btn" ${p.qtd===0?'disabled style="opacity:.45"':''}
+   onclick="adicionar(${i});fecharDetalhe();abrirTela('telaCarrinho')">
+   ${p.qtd===0?'Avise-me quando chegar':'Adicionar e ver carrinho'}</button>
+  <button class="btn btn-claro" onclick="favoritar(${i});abrirDetalhe(${i})">
+   ${favoritos.has(i)?'Tirar dos favoritos':'Salvar nos favoritos'}</button>
+ </div>`;
+ el('modalProduto').classList.add('ativa');
+}
+function fecharDetalhe(){el('modalProduto').classList.remove('ativa')}
+function adicionar(i){
+ if((carrinho[i]||0)>=produtos[i].qtd)return toast('Só tem '+produtos[i].qtd+' dessa peça');
+ carrinho[i]=(carrinho[i]||0)+1;renderTudo();
+ toast(produtos[i].nome+' entrou no carrinho');
+}
+function mudarQtd(i,delta){
+ carrinho[i]=(carrinho[i]||0)+delta;
+ if(carrinho[i]<=0)delete carrinho[i];
+ if(carrinho[i]>produtos[i].qtd)carrinho[i]=produtos[i].qtd;
+ renderTudo();
+}
+function totalCarrinho(){return Object.entries(carrinho)
+ .reduce((s,[i,q])=>s+produtos[i].preco*q,0)}
+function renderCarrinho(){
+ const itens=Object.entries(carrinho);
+ const qtdTotal=itens.reduce((s,[,q])=>s+q,0);
+ el('badgeCarrinho').textContent=qtdTotal;
+ el('badgeCarrinho').classList.toggle('visivel',qtdTotal>0);
+ el('listaCarrinho').innerHTML=itens.length?itens.map(([i,q])=>`
+ <div class="item">
+  <div><strong>${produtos[i].nome}</strong><small>${fmt(produtos[i].preco)} cada</small></div>
+  <div style="text-align:right">
+   <strong>${fmt(produtos[i].preco*q)}</strong>
+   <div class="qtd" style="margin-top:9px">
+    <button class="menos" onclick="mudarQtd(${i},-1)">−</button><b>${q}</b>
+    <button class="mais" onclick="mudarQtd(${i},1)">+</button>
+   </div>
+  </div>
+ </div>`).join('')
+ :`<div class="vazio">${vazioSvg.carrinho}<br>Seu carrinho tá vazio.<br>Volta no início e escolhe sua peça.</div>`;
+ el('cartSubtotal').textContent=fmt(totalCarrinho());
+ el('cartSaldo').textContent=fmt(saldo);
+ el('cartTotal').textContent=fmt(totalCarrinho());
+ el('resumoCarrinho').style.display=itens.length?'block':'none';
+}
+function confetes(){
+ const cores=['#7209b7','#f72585','#4361ee','#00a896','#ffd60a','#ff6b35'];
+ for(let n=0;n<46;n++){
+  const c=document.createElement('div');c.className='confete';
+  c.style.left=Math.random()*100+'vw';
+  c.style.background=cores[n%cores.length];
+  c.style.animationDelay=(Math.random()*0.5)+'s';
+  document.body.appendChild(c);setTimeout(()=>c.remove(),3200);
+ }
+}
+function finalizarPedido(){
+ const itens=Object.entries(carrinho);
+ if(!itens.length)return toast('Coloca alguma peça no carrinho primeiro');
+ const total=totalCarrinho();let pago=0;
+ if(el('pagamento').value==='Usar saldo da carteira'){
+  pago=Math.min(saldo,total);saldo-=pago;
+  movimentacoes.unshift({descricao:'Pagamento de pedido com a carteira',valor:-pago,
+   data:new Date().toLocaleDateString('pt-BR')});
+ }
+ const id=Math.max(...pedidos.map(p=>p.id),1040)+1;
+ pedidos.unshift({
+  id,peca:itens.map(([i,q])=>q+'x '+produtos[i].nome).join(', '),
+  valor:total,pago,status:'Novo',data:new Date().toLocaleDateString('pt-BR')});
+ itens.forEach(([i,q])=>produtos[i].qtd-=q);
+ avisos.unshift({titulo:'Pedido #'+id+' recebido',
+  texto:'A loja já recebeu e vai separar pra você. Te avisamos por aqui.',lido:false});
+ carrinho={};renderTudo();abrirTela('telaPedidos');confetes();
+ toast('Pedido #'+id+' enviado pra loja!');
+}
+function renderPedidos(){
+ const etapas=['Novo','Pendente','Separado','Entregue'];
+ el('listaPedidos').innerHTML=pedidos.length?pedidos.map(p=>{
+  const etapa=etapas.indexOf(p.status)+1,falta=Math.max(0,p.valor-p.pago);
+  return`<div class="card">
+   <div style="display:flex;justify-content:space-between;gap:12px">
+    <div><strong>Pedido #${p.id}</strong><small style="color:#9da1c9;display:block;margin-top:3px">${p.data}</small></div>
+    <span class="tag ${p.status.toLowerCase()}">${p.status}</span>
+   </div>
+   <p style="margin-top:14px;line-height:1.45">${p.peca}</p>
+   <div class="etapas">${etapas.map((s,n)=>`
+    <div class="etapa ${etapa>=n+1?'feita':''}">
+     <div class="bola">${etapa>=n+1?'✓':n+1}</div><p>${s}</p>
+    </div>`).join('')}
+   </div>
+   <div class="linha"><span>Total</span><strong>${fmt(p.valor)}</strong></div>
+   <div class="linha"><span>Já pago</span><strong class="verde">${fmt(p.pago)}</strong></div>
+   <div class="linha"><span>Falta pagar</span>
+   <strong class="${falta>0?'vermelho':'verde'}">${fmt(falta)}</strong></div>
+  </div>`}).join('')
+ :`<div class="vazio">${vazioSvg.pedido}<br>Você ainda não fez nenhum pedido.</div>`;
+}
+function colocarSaldo(valor){
+ saldo+=valor;
+ movimentacoes.unshift({descricao:'Crédito colocado na carteira via Pix',valor,
+  data:new Date().toLocaleDateString('pt-BR')});
+ renderTudo();confetes();toast(fmt(valor)+' entraram na sua carteira');
+}
+function renderCarteira(){
+ const falta=faltaTotal();
+ el('miniSaldo').textContent=fmt(saldo);el('miniFalta').textContent=fmt(falta);
+ el('saldoCarteira').textContent=fmt(saldo);el('faltaPagar').textContent=fmt(falta);
+ el('pedidosAbertos').textContent=pedidos.filter(p=>p.status!=='Entregue').length;
+ el('situacaoCarteira').textContent=falta>0
+  ?'Você tem '+fmt(falta)+' em aberto nos pedidos'
+  :'Você tá em dia com a loja. Nada em aberto.';
+ el('perfilSituacao').textContent=falta>0?'Com valor em aberto':'Em dia';
+ el('perfilSituacao').className=falta>0?'vermelho':'verde';
+ el('listaExtrato').innerHTML=movimentacoes.length?movimentacoes.map(e=>`
+ <div class="item"><div><strong>${e.descricao}</strong><small>${e.data}</small></div>
+ <span class="${e.valor>=0?'pos':'neg'}">${e.valor>=0?'+':'−'} ${fmt(Math.abs(e.valor))}</span></div>`).join('')
+ :`<div class="vazio">${vazioSvg.carteira}<br>Nenhuma movimentação ainda.</div>`;
+}
+function renderAvisos(){
+ const naoLidos=avisos.filter(a=>!a.lido).length;
+ el('badgeAvisos').textContent=naoLidos;
+ el('badgeAvisos').classList.toggle('visivel',naoLidos>0);
+ el('listaAvisos').innerHTML=avisos.length?avisos.map(a=>`
+ <div class="item" style="${a.lido?'opacity:.62':''}">
+  <div><strong>${a.titulo}</strong><small style="line-height:1.5">${a.texto}</small></div>
+  ${a.lido?'':'<span class="tag novo">Novo</span>'}
+ </div>`).join('')
+ :`<div class="vazio">${vazioSvg.sino}<br>Nenhum aviso por enquanto.</div>`;
+}
+function renderTudo(){renderProdutos();renderCarrinho();renderPedidos();renderCarteira();renderAvisos()}
+el('btnEntrarCliente').addEventListener('click',entrarCliente);
+el('btnCadastrarCliente').addEventListener('click',cadastrarCliente);
+el('loginSenha').addEventListener('keydown',e=>{if(e.key==='Enter')entrarCliente()});
+renderTemas();renderTudo();
+</script>
+</body>
+</html>
